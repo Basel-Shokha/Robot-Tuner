@@ -8,14 +8,13 @@ export const STEPS = [
   { id: 'builder', href: 'builder.html', key: 'nav.builder' },
   { id: 'train', href: 'train.html', key: 'nav.train' },
   { id: 'playground', href: 'playground.html', key: 'nav.playground' },
-  { id: 'corridor', href: 'corridor.html', key: 'nav.corridor' },
 ];
 export const LEARN = [
   { id: 'tutorial', href: 'tutorial.html', key: 'nav.tutorial' },
   { id: 'troubleshoot', href: 'troubleshoot.html', key: 'nav.troubleshoot' },
   { id: 'numbers', href: 'numbers.html', key: 'nav.numbers' },
 ];
-export const BEYOND = [{ id: 'maze', href: 'maze.html', key: 'nav.maze' }];
+export const BEYOND = [{ id: 'corridor', href: 'corridor.html', key: 'nav.corridor' }, { id: 'maze', href: 'maze.html', key: 'nav.maze' }];
 export const PAGES = [{ id: 'index', href: 'index.html', key: 'nav.home' }, ...STEPS, ...LEARN, ...BEYOND];
 
 const LOGO = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="2" width="2.5" height="22" rx="1" fill="currentColor"/>'
