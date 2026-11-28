@@ -13,11 +13,29 @@ robotReady();
 const robot = loadRobot(), pageEnv = loadEnv();
 let TS; try { TS = { ...defaultTrainSettings(), ...JSON.parse(localStorage.getItem('rt.train') || '{}') }; } catch (e) { TS = defaultTrainSettings(); }
 let env = trainEnv(TS, pageEnv, robot);
+/** the training tracks, to scale (grid 10 cm), robot at its start */
+function drawSet(set) {
+  const cv = $('#set-preview'), g = cv.getContext('2d'), W = cv.width, rowH = W === 0 ? 0 : cv.height / set.length;
+  const X0 = -0.3, X1 = 4.3, s = W / (X1 - X0), dark = matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.dataset.theme === 'dark';
+  g.clearRect(0, 0, W, cv.height); g.font = '11px sans-serif';
+  set.forEach((tr, i) => {
+    g.save(); g.beginPath(); g.rect(0, i * rowH + 1, W, rowH - 2); g.clip();
+    const oy = i * rowH + rowH / 2, px = (x) => (x - X0) * s, py = (y) => oy - y * s;
+    g.strokeStyle = dark ? '#2a3a48' : '#e6e6e0'; g.lineWidth = 1;
+    for (let x = 0; x <= 4; x += 0.1) { g.beginPath(); g.moveTo(px(x), i * rowH); g.lineTo(px(x), (i + 1) * rowH); g.stroke(); }
+    g.strokeStyle = dark ? '#e6edf3' : '#222'; g.lineWidth = 1.5; g.beginPath();
+    const w = tr.walls; for (let k = 0; k < w.length; k += 4) { g.moveTo(px(w[k]), py(w[k + 1])); g.lineTo(px(w[k + 2]), py(w[k + 3])); } g.stroke();
+    const b = robot.body, [sx, sy] = tr.spawn; g.fillStyle = '#1b7f5a';
+    g.fillRect(px(sx - b.rear_mm / 1000), py(sy + b.width_mm / 2000), (b.front_mm + b.rear_mm) / 1000 * s, b.width_mm / 1000 * s);
+    g.fillStyle = dark ? '#9fb0c0' : '#555'; g.fillText(`#${i + 1}  ${tr.width} mm`, 4, i * rowH + 12); g.restore();
+  });
+}
 function setupText() {
   env = trainEnv(TS, pageEnv, robot);
   const ws = trackSet(env).map((x) => x.width), lo = Math.min(...ws), hi = Math.max(...ws);
   $('#setup').textContent = t(TS.mode === 'width' ? 'tr.setup_width' : 'tr.setup_mine', { name: robot.name, lo, hi, a: TS.angle_deg, n: env.noise.global });
   $('#width-box').hidden = TS.mode !== 'width';
+  drawSet(trackSet(env));
   const tight = TS.mode === 'width' && env.room_mm < 10;
   $('#setup').classList.toggle('notice', tight); $('#setup').classList.toggle('warn', tight);
   if (tight) $('#setup').textContent += ' ' + t('tr.too_narrow', { w: robotWidthMm(robot), room: env.room_mm.toFixed(0) });

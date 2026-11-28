@@ -551,7 +551,7 @@
  "lib.t.o_gaps_20": "Openings left and right",
  "lib.t.smooth_loop": "Smooth loop, 20 m",
  "lib.t.tight_broken": "Tight track with broken walls",
- "tr.set_width": "Corridors of this width (recommended)",
+ "tr.set_width": "Maze training set (recommended): straight corridors with side openings (alcoves, side corridors, open stretches). Preview below, to scale.",
  "tr.width": "Corridor width (mm)",
  "tr.set_mine": "My corridor settings (width, wall errors and noise from the <a href=\"corridor.html\">Corridor test</a> page: set it up there first)",
  "tr.spread": "Width varies by ± (%)",
