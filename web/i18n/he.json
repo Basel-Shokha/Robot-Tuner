@@ -1338,5 +1338,8 @@
  "pg.showing": "",
  "pg.crashed_list": "",
  "ts.confirm_switch": "",
- "brand.by": ""
+ "brand.by": "",
+ "tut.e_zero_only": "",
+ "tut.e_later": "",
+ "tut.e_keeps": ""
 }

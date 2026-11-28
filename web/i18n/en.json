@@ -739,7 +739,7 @@
  "tut.s1.body": "<p>Four everyday problems:</p><ul><li><b>A drone</b> should hover at 10 m, but gravity and wind keep pushing it.</li><li><b>A self-balancing robot</b> (two wheels) should stand upright, but every small push tips it over.</li><li><b>An air conditioner</b> should keep the room at 22°, but someone opens a window.</li><li><b>A corridor robot</b> should drive in the middle of a narrow corridor, parallel to the walls, but the walls are not perfect, the sensors are noisy and the motors are not identical.</li></ul><p>All four are the same problem. There is an <b>error</b> <i>e</i>: the difference between what we want and what we measure. For our robot <i>e</i> is the distance to the left wall minus the distance to the right wall; it is 0 exactly in the middle and parallel. The question is always: <b>how do we bring <i>e</i> to 0 and keep it there?</b> That is the question PID answers.</p>",
  "tut.s2.title": "2. The definition",
  "tut.s2.body": "<p>We measure a quantity <i>y(t)</i> and want it to reach a target <i>r(t)</i>. The <b>error</b> is the difference:</p><p class=\"math\">e(t) = r(t) − y(t)</p><p>For the corridor robot: target r = 0 (both distances equal), so <b>e = d<sub>left</sub> − d<sub>right</sub></b>. Move the robot in the demo and watch the sign of e.</p><p>From the error alone, the PID computes a <b>command</b> <i>u(t)</i>, the sum of three terms:</p><p class=\"math\">u(t) = K<sub>p</sub>·e(t) + K<sub>i</sub>·∫<sub>0</sub><sup>t</sup> e(τ) dτ + K<sub>d</sub>·de/dt</p>",
- "tut.s2.demo": "Try it: where is e = 0?",
+ "tut.s2.demo": "Try it: where is e = 0? Many poses give e = 0 for a moment; only centred AND parallel keeps it while the robot drives on.",
  "tut.s2.body2": "<p><b>The goal, formally:</b> the error goes to 0 as time goes to infinity,</p><p class=\"math\">lim<sub>t→∞</sub> e(t) = 0 &nbsp;⇔&nbsp; ∀ε &gt; 0 ∃T ∀t &gt; T: |e(t)| &lt; ε</p><p>In words: however small a band ε you pick, there is a moment T after which the error stays inside it. After every disturbance, the same again.</p><p>The robot's computer works in steps of Δt, so the integral becomes a sum and the derivative a difference:</p><p class=\"math\">u[k] = K<sub>p</sub>·e[k] + K<sub>i</sub>·Σ<sub>j≤k</sub> e[j]·Δt + K<sub>d</sub>·(e[k] − e[k−1]) / Δt</p>",
  "tut.s3.title": "3. Why correcting by the error alone is not enough",
  "tut.s3.body": "<p>The simplest idea: \"the further I am from the centre, the harder I turn back\". That is P alone. Watch what happens:</p><ol><li>The robot is 5 cm right of the centre. P turns it left, and it starts driving diagonally towards the centre.</li><li>At the centre the error is 0, so P says \"stop turning\". But not turning is not driving straight: the robot is still pointing diagonally.</li><li>So it passes the centre, P turns it back, and it overshoots again. Like a pendulum: at the lowest point it is fastest, so it swings through.</li></ol><p>To stop at the centre the robot must see <b>where the error is going</b>, not only where it is now. That is exactly the job of D.</p><p class=\"hint\">In the demo Kd starts at 0: the robot overshoots and keeps swinging. Raise Kd until it settles without overshooting.</p>",
@@ -782,7 +782,7 @@
  "tut.w_u": "PID output u",
  "tut.w_clipped": "Clipped: a wheel would need a speed outside [v_min, v_max], so the robot turns less than the PID asked for. Lower speed_frac or the gains.",
  "tut.w_ok": "Both wheels in range. Forward speed = base, wheel difference = 2u = {d} m/s (that turns the robot).",
- "tut.e_zero": "centred",
+ "tut.e_zero": "centred and parallel",
  "tut.e_pos": "near the right wall: turn left",
  "tut.e_neg": "near the left wall: turn right",
  "home.get_1": "<b>Calibrate your robot</b>: measure its wheels, speed and sensors over USB (or type the numbers in).",
@@ -1336,5 +1336,8 @@
  "pg.showing": "showing {name}",
  "pg.crashed_list": "crashed: {names}",
  "ts.confirm_switch": "Switch the track set? Your changes to this set (added, removed or drawn tracks) are lost. Drawn tracks stay in My tracks.",
- "brand.by": "by Basel Shokha & Nicole Shaer"
+ "brand.by": "by Basel Shokha & Nicole Shaer",
+ "tut.e_zero_only": "e = 0 only for this moment: not centred and parallel, so 15 cm later e is no longer 0. Only centred AND parallel keeps e = 0.",
+ "tut.e_later": "15 cm later (dashed): e = {e} mm",
+ "tut.e_keeps": "centred + parallel: e stays 0"
 }

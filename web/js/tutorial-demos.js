@@ -107,7 +107,18 @@ export function geometryDemo(box) {
     }
     g.save(); g.translate(X(0), Y(y)); g.rotate(-th); g.fillStyle = css('--robot') + '55'; g.strokeStyle = css('--robot'); g.fillRect(-25, -22, 60, 44); g.strokeRect(-25, -22, 60, 44); g.restore();
     const e = (dl - dr) * 1000;
-    info.textContent = `${t('tut.left')} ${(dl * 1000).toFixed(0)} mm   ${t('tut.right')} ${(dr * 1000).toFixed(0)} mm   e = ${e.toFixed(0)} mm  → ${t(Math.abs(e) < 3 ? 'tut.e_zero' : e > 0 ? 'tut.e_pos' : 'tut.e_neg')}`;
+    // e = 0 is not enough: drive on 15 cm in a straight line and look again. Only centred AND parallel keeps e = 0.
+    const ahead = 0.15, y2 = y + Math.sin(th) * ahead, x2 = Math.cos(th) * ahead;
+    const e2 = ((W - y2) / Math.cos(Math.PI / 4 - th) - (W + y2) / Math.cos(Math.PI / 4 + th)) * 1000;
+    const keeps = Math.abs(y) < 0.003 && Math.abs(th) < 0.035;
+    if (Math.abs(e) < 3 && !keeps) {
+      g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#c8352e'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(x2), Y(y2)); g.stroke();
+      g.translate(X(x2), Y(y2)); g.rotate(-th); g.strokeRect(-25, -22, 60, 44); g.restore();
+      g.fillStyle = '#c8352e'; g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'left';
+      g.fillText(t('tut.e_later', { e: e2.toFixed(0) }), 8, Y(-W) - 8);
+    } else if (keeps) { g.fillStyle = css('--green') || '#1b7f5a'; g.font = '600 12px system-ui, sans-serif'; g.fillText(t('tut.e_keeps'), 8, Y(-W) - 8); }
+    info.textContent = `${t('tut.left')} ${(dl * 1000).toFixed(0)} mm   ${t('tut.right')} ${(dr * 1000).toFixed(0)} mm   e = ${e.toFixed(0)} mm  → ${t(Math.abs(e) < 3 ? (keeps ? 'tut.e_zero' : 'tut.e_zero_only') : e > 0 ? 'tut.e_pos' : 'tut.e_neg')}`;
   }
   new ResizeObserver(draw).observe(wrap);
   draw();
