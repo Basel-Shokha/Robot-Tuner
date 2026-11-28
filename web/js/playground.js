@@ -178,7 +178,8 @@ function render() {
 }
 function table() {
   const T = $('#table'); T.hidden = runners.length < 2; if (T.hidden) return;
-  T.innerHTML = `<h3>${t('pg.sweep_results')}</h3><table><tr><th></th><th class="num">${t('pg.col_mean')}</th><th class="num">${t('pg.col_max')}</th><th class="num">${t('pg.col_head')}</th><th>${t('pg.col_result')}</th></tr>` +
+  const ok = runners.map((r) => ({ r, s: r.stats(1.0) })).filter((x) => !x.s.crashed).sort((a, b) => a.s.meanCe - b.s.meanCe);
+  T.innerHTML = `<h3>${t('pg.sweep_results')}</h3><p class="notice">${ok.length ? t('pg.sweep_best', { name: ok[0].r.label, ce: fmt(ok[0].s.meanCe, 1) }) : t('pg.sweep_none')}</p><table><tr><th></th><th class="num">${t('pg.col_mean')}</th><th class="num">${t('pg.col_max')}</th><th class="num">${t('pg.col_head')}</th><th>${t('pg.col_result')}</th></tr>` +
     runners.map((r) => { const s = r.stats(1.0); return `<tr><td><i style="display:inline-block;width:10px;height:10px;background:${r.color}"></i> ${r.label}</td><td class="num">${fmt(s.meanCe, 1)}</td><td class="num">${fmt(s.maxCe, 0)}</td><td class="num">${fmt(s.meanHe, 1)}</td><td>${s.crashed ? '<span class="pill bad">' + t('sim.crashed') + '</span>' : '<span class="pill ok">OK</span>'}</td></tr>`; }).join('') + '</table>';
 }
 let lastT = 0, acc = 0, tick = 0;

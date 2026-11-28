@@ -41,6 +41,7 @@ function num(group, key, labelKey, unit, opts = {}) {
     if (!Number.isFinite(v)) return;
     obj[key] = v; mark(path); src.textContent = 'TYPED'; src.className = 'pill src'; src.hidden = false; inp.classList.remove('unset'); if (hand) hand.classList.add('done'); commit();
   });
+  inp.addEventListener('blur', () => { if (inp.value === '' && isSet(R, full)) { inp.value = obj[key]; toast(t('builder.empty_kept'), 'info'); } });
   if (!set) inp.classList.add('unset');
   const tag = set ? (R.source[path] || (R.all_set ? 'SET' : 'DATASHEET')) : 'N/A';
   const src = el('span', { class: 'pill src ' + (tag === 'MEASURED' ? 'ok' : ''), text: tag, title: t('builder.source_hint'), hidden: tag === 'N/A' ? true : null });   // N/A is already in the box
@@ -305,7 +306,7 @@ function showTab(id) {
 buildForms(); fitRobot(); commit();
 if (location.hash === '#firmware') showTab('firmware');
 // #measure / #measure-<step> (the "Measure" links, old measure.html links): open the Measure tab (measure.js opens the step)
-const hashTab = () => { const h = location.hash; if (h.startsWith('#measure')) { showTab('measure'); document.querySelector('.tabs').scrollIntoView({ block: 'start' }); } else if (h === '#firmware') showTab('firmware'); };
+const hashTab = () => { const h = location.hash; if (h.startsWith('#measure')) { showTab('measure'); document.querySelector('.tabs').scrollIntoView({ block: 'start' }); } else if (h === '#firmware') { showTab('firmware'); setTimeout(() => { const b = document.getElementById('fw-dl'); if (b) { b.scrollIntoView({ behavior: 'smooth', block: 'center' }); b.focus(); } }, 150); } };
 hashTab(); window.addEventListener('hashchange', hashTab);
 document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a.to-firmware'); if (a) { e.preventDefault(); showTab('firmware'); } });
 // values chosen on the Measure tab (measure.js saves its own copy): take them over at once

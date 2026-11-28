@@ -50,8 +50,10 @@ export function mountOwn(root, getRobot, openTab, loadFile) {
     log.hidden = false; log.textContent = lines.join('\n'); log.scrollTop = log.scrollHeight;
   });
   const cmdBox = commandButtons((c) => link.connected && link.send(c), () => link.connected);
+  // the robot test buttons only work with a connected robot: folded away until then (they buried the form)
+  const cmdFold = el('details', { class: 'cmd-fold' }, el('summary', { text: t('own.tests_fold') }), cmdBox);
   const upd = () => {
-    cmdBox.refresh();
+    cmdBox.refresh(); if (link.connected) cmdFold.open = true;
     state.textContent = t(link.connected ? 'ms.connected' : 'ms.disconnected'); state.className = 'pill ' + (link.connected ? 'ok' : '');
     send.disabled = !link.connected;
   };
@@ -65,7 +67,7 @@ export function mountOwn(root, getRobot, openTab, loadFile) {
     el('h2', { text: t('own.h') }),
     el('p', { class: 'muted', text: t('own.intro') }),
     el('ol', { class: 'own-steps' },
-      step(1, 'own.s1_h', el('p', { html: t('own.s1') }),
+      step(1, 'own.s1_h', el('p', { class: 'notice', html: t('own.gains_only') }), el('p', { html: t('own.s1') }),
         el('div', { class: 'row' }, el('button', { text: t('own.s1_btn'), onclick: () => { openTab('firmware'); $('.tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }))),
       step(2, 'own.s2_h', el('p', { text: t('own.s2') }),
         el('div', { class: 'row' },
@@ -77,7 +79,7 @@ export function mountOwn(root, getRobot, openTab, loadFile) {
         el('p', { class: 'muted small-note', text: t('own.compile_note') }),
         el('div', { class: 'row' }, conns.usb, conns.ble, linkStatus(link)), btHelp(getRobot()),
         serialSupported() || bleSupported() ? null : el('p', { class: 'muted', text: t('own.nosupport') }),
-        cmdBox, el('p', { class: 'muted small-note', text: t('cmd.or_type') }), el('div', { class: 'row' }, cmd, send), log,
+        cmdFold, el('p', { class: 'muted small-note', text: t('cmd.or_type') }), el('div', { class: 'row' }, cmd, send), log,
         el('p', { html: t('own.fail') }),
         el('p', { html: t('own.next') })))));
   refresh();

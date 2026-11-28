@@ -1329,5 +1329,10 @@
  "builder.chk_slow_sensor": "",
  "fw.pin_missing": "",
  "tr.per_track_h": "",
- "nums.unchosen": ""
+ "nums.unchosen": "",
+ "builder.empty_kept": "",
+ "pg.sweep_best": "",
+ "pg.sweep_none": "",
+ "own.tests_fold": "",
+ "own.gains_only": ""
 }
