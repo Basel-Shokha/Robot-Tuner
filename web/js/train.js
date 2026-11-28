@@ -3,7 +3,11 @@ import { page, $, el, t, download, toast, slider } from './common.js';
 import { robotReady } from './simgate.js';
 import { loadRobot, saveRobot, cruiseSpeed } from './store.js';
 import { loadEnv } from './corridor.js';
-import { grid, mutate, rngJS, trainEnv, trackSet, defaultTrainSettings, robotWidthMm } from './train-core.js';
+import { grid, mutate, rngJS, trainEnv, defaultTrainSettings, robotWidthMm } from './train-core.js';
+import { loadSet, saveSet, defaultSet, compileTrack, trackName, drawThumb, generalWidth } from './trackset.js';
+import { drawTrack } from './trackedit.js';
+import { myTracks } from './tracklib.js';
+import { TRACK_PRESETS } from './corridor.js';
 import { TimePlot } from './plot.js';
 import { cFunction, configH, modelTxt } from './export.js';
 import { fmt } from './i18n.js';
@@ -13,39 +17,56 @@ robotReady();
 const robot = loadRobot(), pageEnv = loadEnv();
 let TS; try { TS = { ...defaultTrainSettings(), ...JSON.parse(localStorage.getItem('rt.train') || '{}') }; } catch (e) { TS = defaultTrainSettings(); }
 let env = trainEnv(TS, pageEnv, robot);
-/** the training tracks, to scale (grid 10 cm), robot at its start */
-function drawSet(set) {
-  const cv = $('#set-preview'), g = cv.getContext('2d'), W = cv.width, rowH = W === 0 ? 0 : cv.height / set.length;
-  const X0 = -0.3, X1 = 4.3, s = W / (X1 - X0), dark = matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.dataset.theme === 'dark';
-  g.clearRect(0, 0, W, cv.height); g.font = '11px sans-serif';
-  set.forEach((tr, i) => {
-    g.save(); g.beginPath(); g.rect(0, i * rowH + 1, W, rowH - 2); g.clip();
-    const oy = i * rowH + rowH / 2, px = (x) => (x - X0) * s, py = (y) => oy - y * s;
-    g.strokeStyle = dark ? '#2a3a48' : '#e6e6e0'; g.lineWidth = 1;
-    for (let x = 0; x <= 4; x += 0.1) { g.beginPath(); g.moveTo(px(x), i * rowH); g.lineTo(px(x), (i + 1) * rowH); g.stroke(); }
-    g.strokeStyle = dark ? '#e6edf3' : '#222'; g.lineWidth = 1.5; g.beginPath();
-    const w = tr.walls; for (let k = 0; k < w.length; k += 4) { g.moveTo(px(w[k]), py(w[k + 1])); g.lineTo(px(w[k + 2]), py(w[k + 3])); } g.stroke();
-    const b = robot.body, [sx, sy] = tr.spawn; g.fillStyle = '#1b7f5a';
-    g.fillRect(px(sx - b.rear_mm / 1000), py(sy + b.width_mm / 2000), (b.front_mm + b.rear_mm) / 1000 * s, b.width_mm / 1000 * s);
-    g.fillStyle = dark ? '#9fb0c0' : '#555'; g.fillText(`#${i + 1}  ${tr.width} mm`, 4, i * rowH + 12); g.restore();
+// ---- the track set: Maze runner (recommended) or General purpose; add / remove / draw tracks
+let SET = loadSet(robot), compiled = [];
+const isDark = () => document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+function rebuildSet() {
+  saveSet(SET);
+  compiled = SET.items.map((d) => compileTrack(d, robot));
+  $('#set-maze').classList.toggle('on', SET.base === 'maze'); $('#set-general').classList.toggle('on', SET.base === 'general');
+  const box = $('#set-grid'); box.innerHTML = '';
+  SET.items.forEach((d, i) => {
+    const cv = el('canvas', { width: 220, height: 110 });
+    const tr = compiled[i];
+    const warn = tr && tr.room < 8 ? el('small', { class: 'warn-text', text: t('ts.tight', { r: Math.max(0, tr.room).toFixed(0) }) }) : null;
+    box.append(el('figure', { class: 'set-item' + (tr ? '' : ' bad') }, cv,
+      el('figcaption', {}, el('span', { text: trackName(d, t) + (tr ? ` · ${tr.length.toFixed(1)} m` : '') }),
+        el('button', { type: 'button', class: 'x', title: t('ts.remove'), 'aria-label': t('ts.remove'), text: '✕', onclick: () => { SET.items.splice(i, 1); rebuildSet(); setupText(); } })), warn));
+    drawThumb(cv, tr, robot, isDark());
   });
+  // the "+ add" menu: a maze corridor of any width, a shape, one of My tracks
+  const add = $('#add-track'); add.innerHTML = '';
+  add.append(el('option', { value: '', text: t('ts.add') }),
+    el('option', { value: 'maze', text: t('ts.add_maze') }),
+    el('optgroup', { label: t('lib.shapes') }, ...Object.keys(TRACK_PRESETS).map((k) => el('option', { value: 'shape:' + k, text: t('track.' + k) }))),
+    el('optgroup', { label: t('ts.mine') }, ...(myTracks().length ? myTracks().map((m) => el('option', { value: 'mine:' + m.id, text: m.name })) : [el('option', { value: '', disabled: true, text: t('ts.mine_none') })])));
 }
+$('#add-track').addEventListener('change', (e) => {
+  const v = e.target.value; e.target.value = ''; if (!v) return;
+  if (v === 'maze') { const w = parseFloat(prompt(t('ts.ask_width'), String(robotWidthMm(robot) + 60))); if (!Number.isFinite(w) || w < 40) return; SET.items.push({ kind: 'maze', width_mm: Math.round(w), seed: 1 + Math.floor(Math.random() * 9999) }); }
+  else if (v.startsWith('shape:')) SET.items.push({ kind: 'shape', preset: v.slice(6), width_mm: generalWidth(robot), seed: 1 + Math.floor(Math.random() * 9999) });
+  else if (v.startsWith('mine:')) SET.items.push({ kind: 'mine', id: v.slice(5) });
+  rebuildSet(); setupText();
+});
+$('#draw-track').addEventListener('click', async () => { const id = await drawTrack(robot, generalWidth(robot)); if (id) { SET.items.push({ kind: 'mine', id }); rebuildSet(); setupText(); } });
+const pickBase = (b) => { if (SET.base !== b || confirm(t('ts.confirm_reset'))) { SET = { base: b, items: defaultSet(b, robot) }; rebuildSet(); setupText(); } };
+$('#set-maze').addEventListener('click', () => pickBase('maze'));
+$('#set-general').addEventListener('click', () => pickBase('general'));
+$('#reset-set').addEventListener('click', () => pickBase(SET.base));
+function usable() { return compiled.filter(Boolean); }
 function setupText() {
   env = trainEnv(TS, pageEnv, robot);
-  const ws = trackSet(env).map((x) => x.width), lo = Math.min(...ws), hi = Math.max(...ws);
-  $('#setup').textContent = t(TS.mode === 'width' ? 'tr.setup_width' : 'tr.setup_mine', { name: robot.name, lo, hi, a: TS.angle_deg, n: env.noise.global });
-  $('#width-box').hidden = TS.mode !== 'width';
-  drawSet(trackSet(env));
-  const tight = TS.mode === 'width' && env.room_mm < 10;
-  $('#setup').classList.toggle('notice', tight); $('#setup').classList.toggle('warn', tight);
-  if (tight) $('#setup').textContent += ' ' + t('tr.too_narrow', { w: robotWidthMm(robot), room: env.room_mm.toFixed(0) });
+  const ok = usable(), ws = ok.map((x) => x.width).sort((a, b) => a - b);
+  if (ws.length) env.width_mm = ws[Math.floor(ws.length / 2)];   // the gain grid scales with the median width
+  const metres = ok.reduce((s, x) => s + x.length, 0);
+  $('#setup').textContent = ok.length ? t('ts.summary', { n: ok.length, m: metres.toFixed(1), w: ws.length && ws[0] !== ws[ws.length - 1] ? `${ws[0]}–${ws[ws.length - 1]}` : ws[0], a: TS.angle_deg, noise: env.noise.global }) : t('ts.empty');
+  $('#setup').classList.toggle('warn', !ok.length || metres > 40);
+  if (metres > 40) $('#setup').textContent += ' ' + t('ts.long');
+  $('#start').disabled = !ok.length;
   try { localStorage.setItem('rt.train', JSON.stringify(TS)); } catch (e) { /* ignore */ }
 }
-document.querySelectorAll('input[name="tset"]').forEach((r) => { r.checked = r.value === TS.mode; r.addEventListener('change', () => { TS.mode = r.value; setupText(); }); });
-for (const [id, k] of [['#t-width', 'width_mm'], ['#t-spread', 'spread_pct'], ['#t-angle', 'angle_deg'], ['#t-cell', 'cell_mm']]) {
-  const inp = $(id); inp.value = TS[k];
-  inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { TS[k] = v; setupText(); } });
-}
+{ const inp = $('#t-angle'); inp.value = TS.angle_deg; inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { TS.angle_deg = v; setupText(); } }); }
+rebuildSet();
 setupText();
 // the cruise speed is chosen here, not trained: base = v_min + speed_frac (v_max - v_min)
 let speedFrac = robot.pid.speed_frac;   // the robot's own value (shared by every page)
@@ -66,7 +87,7 @@ async function initWorkers() {
   workers = await Promise.all(Array.from({ length: N }, () => new Promise((res) => {
     const w = new Worker(new URL('./train-worker.js', import.meta.url), { type: 'module' });
     w.onmessage = (e) => { if (e.data.type === 'ready') { w.onmessage = null; res(w); } };
-    w.postMessage({ type: 'init', robot, env });
+    w.postMessage({ type: 'init', robot, env, tracks: usable() });
   })));
 }
 /** evaluate many jobs in parallel; jobs: [{cand, noise, episodes, gen, seed}] -> results in order */

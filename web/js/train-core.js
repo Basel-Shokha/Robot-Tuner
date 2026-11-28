@@ -65,15 +65,16 @@ export function trackSet(env) {
 }
 
 /** engine config for a candidate {kp, ki, kd, speed (= speed_frac, chosen on the page, never trained)} at a noise multiplier */
-export function episodeConfig(robot, env, cand, noise = 1) {
+export function episodeConfig(robot, env, cand, noise = 1, track = null) {
+  const len = track ? track.length : TRACK_LEN, room = track ? track.room : env.room_mm;
   const o = simOptions(env); o.noise = noise;
   const c = robotToConfig(robot, o);
   const speed = cruiseSpeed(robot, cand.speed);  // base = v_min + speed_frac (v_max - v_min)
   return {
     ...c, kp: cand.kp, ki: cand.ki, kd: cand.kd, pid_speed_frac: cand.speed,
     // the per-episode wall jiggle (upstream domain randomisation) must also fit the room between robot and wall
-    wall_noise_std_m: env.room_mm !== undefined ? Math.min(c.wall_noise_std_m, 0.15 * env.room_mm / 1000) : c.wall_noise_std_m,
-    max_episode_s: Math.min(240, 3 * TRACK_LEN / Math.max(0.02, speed) + 5),
+    wall_noise_std_m: room !== undefined ? Math.min(c.wall_noise_std_m, 0.15 * Math.max(0, room) / 1000) : c.wall_noise_std_m,
+    max_episode_s: Math.min(240, 3 * len / Math.max(0.02, speed) + 5),
     spawn_heading_random_deg: Math.max(5, Math.abs(env.start.angle_deg)), spawn_lateral_random_frac: 0.5, spawn_margin_m: 0.01,
     parallel_weight: 4, center_weight: 10, heading_sigma_deg: 12, center_sigma_frac: 0.3, crash_penalty: 200,
     wobble_weight: 60, smooth_weight: 20, speed_bonus: 800, finish_bonus: 500,

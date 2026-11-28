@@ -8,7 +8,7 @@ self.onmessage = async (ev) => {
   if (m.type === 'init') {
     E = await loadEngine();
     for (const s of sims) s.destroy();
-    ctx = m; sims = trackSet(m.env).map((tr) => {
+    ctx = m; ctx.own = !!m.tracks; ctx.tracks = m.tracks || trackSet(m.env); sims = ctx.tracks.map((tr) => {
       const s = E.create();
       s.walls(tr.walls); s.centerline(tr.center); s.finish(true, ...tr.finish); s.spawn(...tr.spawn);
       return s;
@@ -17,8 +17,9 @@ self.onmessage = async (ev) => {
   } else if (m.type === 'eval') {
     // m.cand, m.noise, m.episodes, m.gen, m.seed -> mean score and statistics over all corridors x episodes
     let score = 0, n = 0, crashes = 0, finishes = 0, ce = 0, he = 0, t = 0;
-    for (const s of sims) {
-      s.config(episodeConfig(ctx.robot, ctx.env, m.cand, m.noise));
+    for (let k = 0; k < sims.length; k++) {
+      const s = sims[k];
+      s.config(episodeConfig(ctx.robot, ctx.env, m.cand, m.noise, ctx.own ? ctx.tracks[k] : null));
       for (let e = 0; e < m.episodes; e++) {
         const r = s.evaluate(m.seed, m.gen, e);
         score += r.score; n++; crashes += r.crashed; finishes += r.finished; ce += r.meanCenter; he += r.meanHeading; t += r.time;
