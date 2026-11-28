@@ -50,7 +50,8 @@ $('#add-track').addEventListener('change', (e) => {
   rebuildSet(); setupText();
 });
 $('#draw-track').addEventListener('click', async () => { const id = await drawTrack(robot, generalWidth(robot)); if (id) { SET.items.push({ kind: 'mine', id }); rebuildSet(); setupText(); } });
-const pickBase = (b) => { if (SET.base !== b || confirm(t('ts.confirm_reset'))) { SET = { base: b, items: defaultSet(b, robot) }; rebuildSet(); setupText(); } };
+const edited = () => JSON.stringify(SET.items) !== JSON.stringify(defaultSet(SET.base, robot));
+const pickBase = (b) => { if ((SET.base !== b && !edited()) || confirm(t(SET.base !== b ? 'ts.confirm_switch' : 'ts.confirm_reset'))) { SET = { base: b, items: defaultSet(b, robot) }; rebuildSet(); setupText(); } };
 $('#set-maze').addEventListener('click', () => pickBase('maze'));
 $('#set-general').addEventListener('click', () => pickBase('general'));
 $('#reset-set').addEventListener('click', () => pickBase(SET.base));

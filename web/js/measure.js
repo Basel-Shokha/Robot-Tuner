@@ -276,7 +276,7 @@ function render() {
   const todo = shown.filter((s) => s.fields && s.fields.length), doneN = todo.filter((s) => s.fields.every((f) => isSet(R, f[4]))).length;
   const next = todo.find((s) => !s.fields.every((f) => isSet(R, f[4])));
   const pr = $('#progress'); pr.innerHTML = '';
-  pr.append(el('b', { text: t('ms.progress', { n: doneN, total: todo.length }) }));
+  pr.append(el('b', { text: t('ms.progress', { n: doneN + (shown.length - todo.length), total: shown.length }) }));   // steps with nothing to type count as done
   if (next) pr.append(' · ', t('ms.next_is', { name: t('ms.' + next.id + '.title') }), ' ', el('button', { class: 'small', text: t('ms.go'), onclick: () => {
     open.add(next.id); render(); const c = document.querySelector(`[data-step="${next.id}"]`); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } }));

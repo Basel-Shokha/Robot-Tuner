@@ -105,7 +105,8 @@ function buildTrackPick() {
   refreshMine();
   sel.value = pick;
   const num = (k, key, min, max) => { const i = el('input', { type: 'number', min, max, step: 1, value: env.start[k] ?? 0, oninput: () => { const v = parseFloat(i.value); if (Number.isFinite(v)) { env.start[k] = v; env.start.random = false; rnd.checked = false; restart(); } } }); startInputs[k] = i; return el('label', { class: 'field' }, el('span', { text: t(key) }), i); };
-  const rnd = el('input', { type: 'checkbox', checked: !!env.start.random, onchange: () => { env.start.random = rnd.checked; restart(); } });
+  const rnd = el('input', { type: 'checkbox', checked: !!env.start.random, onchange: () => { env.start.random = rnd.checked; for (const i of Object.values(startInputs)) i.disabled = rnd.checked && i !== startInputs.along_mm; restart(); } });
+  setTimeout(() => { for (const i of Object.values(startInputs)) i.disabled = !!env.start.random && i !== startInputs.along_mm; });
   box.append(el('label', { class: 'field' }, el('span', { text: t('pg.track') }), sel),
     num('along_mm', 'pg.start_along', 0, 3000), num('offset_mm', 'corr.start_offset', -150, 150), num('angle_deg', 'corr.start_angle', -80, 80),
     el('label', { class: 'toggle' }, rnd, el('span', { text: t('corr.start_random') })));
@@ -152,14 +153,15 @@ function patch(r, k, v) { const c = JSON.parse(JSON.stringify(r)); if (k === 'sp
 
 function render() {
   drawScene(view, scene, runners, { crashLabel: t('sim.crash'), clip: true });
-  const L = runners[0], st = L.stats(1.0), s = L.last;
+  const L = runners.find((r) => r.alive) || runners[0], st = L.stats(1.0), s = L.last;
+  const crashedNames = runners.length > 1 ? runners.filter((r) => r.stats(1.0).crashed).map((r) => r.label) : [];
   // clipping lesson: which wheel is cut at v_max, and the turn the PID asked for vs the turn the wheels can give
   const clipTxt = s && (s[S.clip_l] || s[S.clip_r])
     ? ' · ' + t('pg.clipped', { w: t(s[S.clip_l] && s[S.clip_r] ? 'pg.both_wheels' : s[S.clip_l] ? 'pg.left_wheel' : 'pg.right_wheel'), a: fmt(s[S.turn], 3), r: fmt(s[S.real_turn], 3) }) : '';
   const ce = s ? s[S.center_err] * 1000 : 0;   // + = left of the centre line
   $('#offc').textContent = !s ? '' : Math.abs(ce) < 0.5 ? t('pg.off_mid') : t(ce > 0 ? 'pg.off_left' : 'pg.off_right', { mm: fmt(Math.abs(ce), 1) });
   $('#offc').classList.toggle('far', Math.abs(ce) > 15);
-  $('#ov').textContent = `${t('sim.time')} ${fmt(st.t, 1)} s · ${t('sim.mean_ce')} ${fmt(st.meanCe, 1)} mm` + (scene.loopLength ? ' · ' + t('sim.laps', { n: st.laps }) : '') + clipTxt + (st.crashed ? ' · ' + t('sim.crashed') : '');
+  $('#ov').textContent = `${t('sim.time')} ${fmt(st.t, 1)} s · ${t('sim.mean_ce')} ${fmt(st.meanCe, 1)} mm` + (scene.loopLength ? ' · ' + t('sim.laps', { n: st.laps }) : '') + clipTxt + (runners.length > 1 ? ' · ' + t('pg.showing', { name: L.label }) + (crashedNames.length ? ' · ' + t('pg.crashed_list', { names: crashedNames.join(', ') }) : '') : (st.crashed ? ' · ' + t('sim.crashed') : ''));
   $('#ov').classList.toggle('clipping', !!clipTxt);
   if (runners.length > 1) runners.forEach((r, i) => { plots.ce.setData(i, r.h.t, r.h.ce); plots.he.setData(i, r.h.t, r.h.he); });
   else {

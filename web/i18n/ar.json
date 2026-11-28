@@ -1334,5 +1334,8 @@
  "pg.sweep_best": "",
  "pg.sweep_none": "",
  "own.tests_fold": "",
- "own.gains_only": ""
+ "own.gains_only": "",
+ "pg.showing": "",
+ "pg.crashed_list": "",
+ "ts.confirm_switch": ""
 }
