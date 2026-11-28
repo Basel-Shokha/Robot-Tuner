@@ -139,16 +139,19 @@ export function cruiseSpeed(r, speedFrac = r.pid.speed_frac) {
 }
 
 export function loopPeriodMs(r) {
-  const slow = Math.max(...r.sensors.map((s) => s.period_ms || 25));   // the slowest sensor (HC-SR04: 60 ms)
-  if (r.timing && r.timing.loop_ms > 0) {
-    // a measured loop period is what it is; a typed / default one cannot be faster than the sensors can give readings
-    return (r.source || {})['timing.loop_ms'] === 'MEASURED' ? r.timing.loop_ms : Math.max(r.timing.loop_ms, slow);
-  }
-  return slow;
+  // the student's own loop delay (how often their code runs the steering PID): NOT the sensor rate
+  if (r.timing && r.timing.loop_ms > 0) return r.timing.loop_ms;
+  return Math.max(...r.sensors.map((s) => s.period_ms || 25));
 }
 
 // ---- robot -> engine config (key value object; see sim/rt_engine.hpp ApplyKey) ----------------------
 // sim: optional simulation settings {noise: multiplier, sensorNoise, encoderNoise, mismatch, delayMs, ...}
+/** ms a reading can be older than the loop because the slowest sensor updates less often than the loop runs */
+export function staleMs(r) {
+  if ((r.source || {})['timing.age_ms'] === 'MEASURED') return 0;   // STATUS measured the real reading age: it includes this
+  const slow = Math.max(...r.sensors.map((s) => s.period_ms || 25));
+  return Math.max(0, slow - loopPeriodMs(r));
+}
 export function robotToConfig(r, sim = {}) {
   const mm = (x) => x / 1000;
   const n = sim.noise ?? 1;  // global noise multiplier (0x / 1x / 2x)
@@ -169,8 +172,10 @@ export function robotToConfig(r, sim = {}) {
     n_sensors: r.sensors.length,
     enc_ticks_per_rev: w.ticks_per_rev,
     // timing: reading age = latency + uniform jitter
-    tof_latency_s: Math.max(0, (r.timing.age_ms - r.timing.age_jitter_ms / 2) / 1000) + (sim.delayMs || 0) / 1000,
-    tof_latency_jitter_s: (r.timing.age_jitter_ms / 1000) * Math.min(1, n),
+    // a sensor slower than the loop: the loop keeps using the same old reading until a new one comes, so the reading
+    // the PID sees is older (on average half the gap) and its age varies by the gap (unless the age was measured)
+    tof_latency_s: Math.max(0, (r.timing.age_ms - r.timing.age_jitter_ms / 2) / 1000) + staleMs(r) / 2000 + (sim.delayMs || 0) / 1000,
+    tof_latency_jitter_s: ((r.timing.age_jitter_ms + staleMs(r)) / 1000) * Math.min(1, n),
     tof_glitch_threshold_m: sim.glitchThreshold ?? 0.12, tof_glitch_max_hold_s: sim.glitchHold ?? 2.0,
     encoder_model: 1,
     encoder_noise_base: 0.005 * eN, encoder_noise_speed_coeff: 0.02 * eN,

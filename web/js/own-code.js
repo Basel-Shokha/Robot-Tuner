@@ -69,7 +69,7 @@ export function numberTable(robot) {
     { group: 'robot', path: 'wheels.track_effective_mm', name: 'Track width (effective)', value: te, unit: 'mm', one: `${isSet(robot, 'wheels.track_effective_mm') && (robot.source || {})['wheels.track_effective_mm'] === 'MEASURED' ? 'measured by turning (CAL SPIN)' : 'not measured yet (measure it with CAL SPIN)'}: the robot turns as if its wheels were ${g(te)} mm apart. Your ruler value is ${g(tr)} mm; the turning value is the one to use for turns` },
     { group: 'robot', path: 'wheels.ticks_per_rev', name: 'Ticks per wheel revolution', value: w.ticks_per_rev, unit: 'ticks per wheel turn', one: `one wheel turn = ${g(w.ticks_per_rev)} counted ticks = ${g(Math.PI * w.diameter_mm / Math.max(1, w.ticks_per_rev), 3)} mm per tick` },
     { group: 'robot', path: 'wheels.diameter_mm', name: 'Wheel diameter', value: w.diameter_mm, unit: 'mm', one: `one wheel turn drives ${g(Math.PI * w.diameter_mm, 4)} mm` },
-    { group: 'robot', path: 'timing.loop_ms', name: 'Steering loop period', value: robot.timing.loop_ms, unit: 'ms', one: `one steering step every ${g(robot.timing.loop_ms)} ms (each fresh set of sensor readings)` },
+    { group: 'robot', path: 'timing.loop_ms', name: 'Steering loop period', value: robot.timing.loop_ms, unit: 'ms', one: `your code runs the steering PID every ${g(robot.timing.loop_ms)} ms (your loop delay; the gains were trained for this)` },
     { group: 'wheel', path: 'motor.wheel_pid_period_ms', name: 'Wheel loop period', value: P, unit: 'ms', one: `the wheel PID runs every ${g(P)} ms` },
     { group: 'wheel', path: 'motor.wheel_kp', name: 'Wheel Kp', value: m.wheel_kp, unit: `PWM per ${tp}`, one: `wheel 1 tick per ${P} ms too slow -> +${g(m.wheel_kp, 3)} PWM` },
     { group: 'wheel', path: 'motor.wheel_ki', name: 'Wheel Ki', value: m.wheel_ki, unit: `PWM per ${tp}, per period (sum of errors)`, one: `1 tick per ${P} ms of error for one period adds ${g(m.wheel_ki, 3)} PWM, and it stays` },
@@ -182,7 +182,7 @@ export function studentPrompt(robot, hwIn, opts = {}) {
     '');
 
   w('## D. Steering controller (wall following, constant cruise speed)',
-    `Runs once per fresh set of sensor readings (about every ${robot.timing.loop_ms} ms on this robot). dt = measured time since the last step, in seconds.`,
+    `Runs every ${robot.timing.loop_ms} ms: the student's loop delay (ask the student for their real loop delay and use it; it is not the sensor rate). dt = measured time since the last step, in seconds. A sensor slower than the loop gives the same reading several times: keep using the last valid reading.`,
     `Inputs: left_m = distance of the sensor looking most to the left (index ${li}, "${sensorWireName(robot.sensors[li], li)}"), right_m = the one looking most to the right (index ${ri}, "${sensorWireName(robot.sensors[ri], ri)}"), in metres; no valid reading = that sensor's max range.`,
     '- e = clamp(left_m - right_m - SETPOINT, +-ERROR_CLIP)          (positive = robot is right of centre = turn left)',
     '- integral = clamp(integral + e x dt, +-INTEGRAL_LIMIT)',

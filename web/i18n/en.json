@@ -76,11 +76,11 @@
  "builder.v_min": "Slowest steady speed (v_min)",
  "builder.step_tau": "Wheel response time (63 %)",
  "builder.step_tau_note": "How long a wheel needs to reach 63 % of a new speed (step test). Used by the simple motor model.",
- "builder.timing_h": "Loop timing (measured, not chosen)",
- "builder.loop_ms": "Loop period",
+ "builder.timing_h": "Loop timing: how often your code runs",
+ "builder.loop_ms": "Your loop delay (how often the PID runs)",
  "builder.age_ms": "Reading age (delay)",
  "builder.age_jitter": "Reading age spread",
- "builder.timing_note": "Loop period = how often the robot decides (set by the sensor rate). Reading age = how old the distance is when it is used. You do not choose these, you measure them; what you choose is the speed.",
+ "builder.timing_note": "Your loop delay = how often YOUR code runs the steering PID: the delay() in loop(), or the time one pass of loop() takes. It is your choice, not the sensor rate (STATUS on the Measure tab measures it). Reading age = how old the distance is when the PID uses it; a sensor slower than your loop makes readings older (the simulator adds that).",
  "builder.motor_adv": "Advanced: motor model",
  "builder.motor_model": "Motor model",
  "builder.model_pid": "Wheel PID + DC motor (our firmware)",
@@ -1324,6 +1324,6 @@
  "own.pop_0": "<b>Fill in your hardware</b> on this page (step 1): board, motor driver, sensors, encoders and their pins.",
  "own.pop_same": "These are the same steps as the numbered steps on the page.",
  "tr.crash_bad": "{p} % crashes is too many to trust on the real robot. Try a lower cruise speed (slider above), remove the narrowest tracks, or train again with Normal.",
- "builder.chk_slow_sensor": "Steering loop {loop} ms, but a sensor gives a new reading only every {s} ms (ultrasonic). The simulator uses {s} ms until you measure the real loop (STATUS).",
+ "builder.chk_slow_sensor": "Your loop runs every {loop} ms, but a sensor gives a new reading only every {s} ms (ultrasonic): most loops reuse an old reading. The simulator includes that. A loop delay close to {s} ms wastes less.",
  "fw.pin_missing": "No pin chosen: the sketch needs this one."
 }

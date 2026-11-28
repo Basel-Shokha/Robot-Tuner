@@ -57,7 +57,7 @@ wheel_ff_gain                     2.785   #  MEASURED  PWM per (tick per period)
 speed_smoothing_ms                    0   #  TYPED  ms  - 0 = off (Robot Tuner firmware)
 
 # ---- Timing ----
-control_period_ms                    25   # *MEASURED  ms  - one steering step per fresh set of sensor readings (STATUS)
+control_period_ms                    25   # *MEASURED  ms  - your loop delay: how often your code runs the steering PID (the delay in loop(), or STATUS)
 reading_age_ms                     22.2   #  MEASURED  ms
 reading_age_jitter_ms                18   #  TYPED  ms
 

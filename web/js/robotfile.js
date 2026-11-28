@@ -69,7 +69,7 @@ function robotFields() {
     ['Wheel speed loop', 'wheel_ff_static', 'motor.ff_static', NUM, 'PWM', 'motor', null, always, 'from CAL FF (Measure)'],
     ['Wheel speed loop', 'wheel_ff_gain', 'motor.ff_gain', NUM, 'PWM per (tick per period)', 'motor', null, always, 'from CAL FF (Measure)'],
     ['Wheel speed loop', 'speed_smoothing_ms', 'motor.speed_tau_ms', NUM, 'ms', 'motor', null, always, '0 = off (Robot Tuner firmware)'],
-    ['Timing', 'control_period_ms', 'timing.loop_ms', NUM, 'ms', 'motor', always, always, 'one steering step per fresh set of sensor readings (STATUS)'],
+    ['Timing', 'control_period_ms', 'timing.loop_ms', NUM, 'ms', 'motor', always, always, 'your loop delay: how often your code runs the steering PID (the delay in loop(), or STATUS)'],
     ['Timing', 'reading_age_ms', 'timing.age_ms', NUM, 'ms', 'motor', null, always, ''],
     ['Timing', 'reading_age_jitter_ms', 'timing.age_jitter_ms', NUM, 'ms', 'motor', null, always, ''],
     ['Steering PID', 'pid_kp', 'pid.kp', NUM, '(m/s) per m', null, null, always, 'from Train PID'],
