@@ -949,7 +949,7 @@
  "ms.calc.use": "Use this value",
  "chk.ticks_reps": "The turns disagree by {v} % (more than 2 %): a turn was not exactly one full turn, or the wheel slipped back. Repeat the step.",
  "pg.vmax": "Max wheel speed",
- "pg.vmax_hint": "What if the motor were faster? Default = your robot's measured top speed ({max} m/s), up to 1 m/s. It raises v_max in the simulator, so the cruise speed scales with it.",
+ "pg.vmax_hint": "What if the motor were faster? Default = your robot's top speed ({max} m/s), up to 1 m/s. It raises v_max in the simulator, so the cruise speed scales with it.",
  "pg.speed_virtual": "Max wheel speed above your robot's measured top speed ({max} m/s): simulating a stronger motor with the same response time. The real robot cannot do this without new motors.",
  "nav.numbers": "Numbers in your own code",
  "home.f_numbers": "Have your own robot code? What each Tuner number means, its unit, and how to convert it.",
@@ -1050,7 +1050,7 @@
  "gate.h": "Set up your robot first",
  "gate.p": "The simulator needs {n} more value(s) about your robot. Each link opens the Robot builder at that value.",
  "gate.go": "Set {name} now →",
- "gate.file": "Have a robot file? Load it in Robot builder → File → Load robot file.",
+ "gate.file": "Have a robot file? Load it in Robot builder → Load / Save → Load robot file.",
  "cmd.dir": "Check wheel directions",
  "cmd.dir_h": "Wheels in the air. Each wheel turns forward for a moment; both must turn forward and count up.",
  "cmd.ticks": "Start counting ticks",
@@ -1322,6 +1322,6 @@
  "nums.pwm_only": "<b>Your code sets PWM directly (no wheel speed loop)?</b> You can still use the steering gains. The steering PID gives a turn in m/s; turn it into PWM with your measured top speed: <code>pwm = 255 × v / v_max</code> for each wheel (v_left = base − turn, v_right = base + turn). This works if both wheels are about equally strong. If one side is weaker the robot drifts: then a wheel speed loop (the numbers in the “Wheel” rows) fixes it.",
  "nums.low_ticks": "Your encoder gives only {n} ticks per wheel turn. At the cruise speed that is about {tp} ticks per {p} ms: too few to measure a wheel speed every period. Count over a longer time (e.g. 50–100 ms), or use the PWM-only way above.",
  "own.pop_0": "<b>Fill in your hardware</b> on this page (step 1): board, motor driver, sensors, encoders and their pins.",
- "own.pop_same": "Steps 1–3 here are the same as the numbered steps on the page.",
+ "own.pop_same": "These are the same steps as the numbered steps on the page.",
  "tr.crash_bad": "{p} % crashes is too many to trust on the real robot. Try a lower cruise speed (slider above), remove the narrowest tracks, or train again with Normal."
 }

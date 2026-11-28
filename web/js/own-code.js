@@ -10,7 +10,7 @@
 //   steering   = sim/rt_engine.hpp Pid::Control = export.js cFunction(): error in metres, output in m/s.
 import { PROTOCOL, PROTOCOL_RULES, MOTION, usesBt, btName, BOARDS, DRIVER_TEXT, encoderText, edgesPerPulse, computedTicksPerRev, sketchTicks,
   normalizeHardware, pinRoles, pinLabel, sensorWireName, requiredLibraries } from './firmware-gen.js';
-import { cruiseSpeed } from './store.js';
+import { cruiseSpeed, isSet } from './store.js';
 import { recipeLines } from './maze-recipe.js';
 import { robotToFile, FILE_HEADER } from './robotfile.js';
 
@@ -66,7 +66,7 @@ export function numberTable(robot) {
     { group: 'steer', path: 'pid.speed_frac', name: 'Speed fraction', value: p.speed_frac, unit: 'fraction 0..1', one: `cruise at ${g(cruiseSpeed(robot), 3)} m/s = v_min + ${g(p.speed_frac, 3)} x (v_max - v_min)` },
     { group: 'robot', path: 'motor.max_speed_mps', name: 'Max wheel speed (v_max)', value: m.max_speed_mps, unit: 'm/s', one: `${g(v, 3)} m/s = ${g(v * 100, 3)} cm per second at full PWM` },
     { group: 'robot', path: 'motor.v_min_mps', name: 'Slowest steady speed (v_min)', value: m.v_min_mps || 0, unit: 'm/s', one: `below ${g(m.v_min_mps || 0, 3)} m/s the wheels stall or jerk` },
-    { group: 'robot', path: 'wheels.track_effective_mm', name: 'Track width (effective)', value: te, unit: 'mm', one: `measured by turning (CAL SPIN): the robot turns as if its wheels were ${g(te)} mm apart. Your ruler value is ${g(tr)} mm; the turning value is the one to use for turns` },
+    { group: 'robot', path: 'wheels.track_effective_mm', name: 'Track width (effective)', value: te, unit: 'mm', one: `${isSet(robot, 'wheels.track_effective_mm') && (robot.source || {})['wheels.track_effective_mm'] === 'MEASURED' ? 'measured by turning (CAL SPIN)' : 'not measured yet (measure it with CAL SPIN)'}: the robot turns as if its wheels were ${g(te)} mm apart. Your ruler value is ${g(tr)} mm; the turning value is the one to use for turns` },
     { group: 'robot', path: 'wheels.ticks_per_rev', name: 'Ticks per wheel revolution', value: w.ticks_per_rev, unit: 'ticks per wheel turn', one: `one wheel turn = ${g(w.ticks_per_rev)} counted ticks = ${g(Math.PI * w.diameter_mm / Math.max(1, w.ticks_per_rev), 3)} mm per tick` },
     { group: 'robot', path: 'wheels.diameter_mm', name: 'Wheel diameter', value: w.diameter_mm, unit: 'mm', one: `one wheel turn drives ${g(Math.PI * w.diameter_mm, 4)} mm` },
     { group: 'robot', path: 'timing.loop_ms', name: 'Steering loop period', value: robot.timing.loop_ms, unit: 'ms', one: `one steering step every ${g(robot.timing.loop_ms)} ms (each fresh set of sensor readings)` },
