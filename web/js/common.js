@@ -6,9 +6,9 @@ import { startTour, offerTour } from './tour.js';
 // The workflow is a real sequence (each step feeds the next), so it is numbered; the rest is not.
 export const STEPS = [
   { id: 'builder', href: 'builder.html', key: 'nav.builder' },
-  { id: 'corridor', href: 'corridor.html', key: 'nav.corridor' },
   { id: 'train', href: 'train.html', key: 'nav.train' },
   { id: 'playground', href: 'playground.html', key: 'nav.playground' },
+  { id: 'corridor', href: 'corridor.html', key: 'nav.corridor' },
 ];
 export const LEARN = [
   { id: 'tutorial', href: 'tutorial.html', key: 'nav.tutorial' },
