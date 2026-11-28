@@ -251,7 +251,13 @@ struct Pid {
         // farther. So left - right should be -o (1/sin a_l + 1/sin a_r), whatever the corridor width.
         setpoint = 0.0f;
         if (c.center_offset_m != 0.0f && left_idx != right_idx) {
-            float sl = std::abs(Sin(c.sensors[left_idx].angle_deg * PI / 180.0f)), sr = std::abs(Sin(c.sensors[right_idx].angle_deg * PI / 180.0f));
+            // A reading is the minimum over the cone, so the ray that counts is the cone edge nearest the wall:
+            // a_eff = min(90 deg, |a| + half the cone) (the centre angle alone with 1 ray).
+            auto sin_eff = [](const Sensor& s) {
+                float a = std::abs(s.angle_deg * PI / 180.0f) + (s.rays > 1 ? s.half_angle_rad : 0.0f);
+                return std::abs(Sin(std::min(a, PI / 2.0f)));
+            };
+            float sl = sin_eff(c.sensors[left_idx]), sr = sin_eff(c.sensors[right_idx]);
             setpoint = -c.center_offset_m * (1.0f / std::max(0.17f, sl) + 1.0f / std::max(0.17f, sr));
         }
     }
