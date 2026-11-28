@@ -985,7 +985,8 @@ export function generateSketch(robot, hwIn) {
   const p = robot.pid, angles = robot.sensors.map((q) => q.angle_deg);
   const li = angles.indexOf(Math.max(...angles)), ri = angles.indexOf(Math.min(...angles));
   const vmax = robot.motor.max_speed_mps, vmin = Math.min(Math.max(0, robot.motor.v_min_mps || 0), vmax);
-  const sinL = Math.abs(Math.sin(angles[li] * Math.PI / 180)), sinR = Math.abs(Math.sin(angles[ri] * Math.PI / 180));
+  const sinEff = (q) => Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(q.angle_deg * Math.PI / 180) + (q.rays > 1 ? q.fov_deg / 2 * Math.PI / 180 : 0))));  // cone edge nearest the wall
+  const sinL = sinEff(robot.sensors[li]), sinR = sinEff(robot.sensors[ri]);
   w('// ---- wall-following PID (RUN): constant cruise speed, the same formula as the simulator ----',
     '//   e = clamp(left - right - setpoint, +-ERROR_CLIP); integral = clamp(integral + e dt, +-INTEGRAL_LIMIT)',
     '//   d_filt = alpha d_raw + (1 - alpha) d_filt; turn = clamp(KP e + KI integral + KD d_filt, +-V_MAX)',
