@@ -1,7 +1,7 @@
 // sw.js - offline cache. Every file of the site is cached on first visit; afterwards the site works offline.
 // Network first, ALWAYS asking the server (cache: 'no-cache'): GitHub Pages lets browsers keep files 10 minutes, and
 // a page made of some new and some old files breaks (e.g. two menus). Offline: the saved copy. Bump VERSION on release.
-const VERSION = 'rt-v66';
+const VERSION = 'rt-v67';
 const CORE = [
   './', 'index.html', 'builder.html', 'measure.html', 'corridor.html', 'playground.html', 'train.html', 'troubleshoot.html',
   'tutorial.html', 'maze.html', 'numbers.html', 'css/style.css', 'img/icon.svg', 'i18n/en.json', 'i18n/he.json', 'i18n/ar.json',

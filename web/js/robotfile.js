@@ -158,7 +158,7 @@ export function robotToFile(r0) {
   r.hardware = normalizeHardware(r.hardware, r.sensors.length);
   const L = [FILE_HEADER,
     '# Written by Robot Tuner. Everything about the robot\'s hardware, one "key value" per line, then # status, unit, note.',
-    '# N/A = not set yet. Status: TYPED, MEASURED, IMPORTED, DATASHEET (from the sensor type) ... * = needed before simulating.',
+    '# N/A = not set yet. Status: TYPED, MEASURED, IMPORTED, DATASHEET (from the sensor type), TYPICAL (a guess, measure it) ... * = needed before simulating.',
     '# Frame: origin = middle of the drive axle, +x forward, +y LEFT, angles counter-clockwise (deg).',
     '# Load it again in Robot builder -> Load / Save -> Load robot file.'];
   let sec = '';

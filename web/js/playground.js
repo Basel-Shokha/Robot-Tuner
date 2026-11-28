@@ -18,6 +18,15 @@ await page();
 robotReady();
 const engine = await loadEngine();
 let stored = loadRobot();
+// trained gains not in use yet: offer them (students otherwise test the old gains without noticing)
+try {
+  const L = JSON.parse(localStorage.getItem('rt.lastTrain') || 'null'), P = stored.pid, near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+  if (L && L.cand && !(near(L.cand.kp, P.kp) && near(L.cand.ki, P.ki) && near(L.cand.kd, P.kd))) {
+    const c = L.cand, bar = el('div', { class: 'card notice row trained-banner' }, el('span', { text: t('pg.trained_banner', { kp: fmt(c.kp, 4), ki: fmt(c.ki, 4), kd: fmt(c.kd, 4) }) }),
+      el('button', { class: 'primary small', text: t('pg.use_trained'), onclick: () => { stored.pid = { ...stored.pid, kp: c.kp, ki: c.ki, kd: c.kd, speed_frac: c.speed }; saveRobot(stored); location.reload(); } }));
+    document.querySelector('.page-head').after(bar);
+  }
+} catch (e) { /* ignore */ }
 let robot = JSON.parse(JSON.stringify(stored));
 let env = loadEnv();
 const view = new View($('#cv'), { aspect: 0.42, minH: 280, maxH: 520 });
@@ -135,7 +144,9 @@ function restart() {
     : [{ name: t('pg.turn_asked'), color: PALETTE[0] }, { name: t('pg.turn_real'), color: PALETTE[1], dash: [3, 3] }]);
   legend(); render(); table();
   buildTrackPick();
-  $('#env-sum').textContent = t('pg.env_sum', { mode: t(env.mode === 'track' ? 'corr.mode_track' : 'corr.mode_endless'), w: env.width_mm, a: env.start.angle_deg, o: env.start.offset_mm, n: env.noise.global });
+  const optTxt = trackSel && trackSel.selectedOptions[0] ? trackSel.selectedOptions[0].textContent : t('corr.mode_endless');
+  const tw = env.mode !== 'track' ? env.width_mm : env.track.imported ? Math.round(2000 * (env.track.imported.center[2] || 0.1)) : env.track.width_mm;
+  $('#env-sum').textContent = t('pg.env_sum', { mode: optTxt, w: tw, a: env.start.angle_deg, o: env.start.offset_mm, n: env.noise.global });
 }
 function patch(r, k, v) { const c = JSON.parse(JSON.stringify(r)); if (k === 'speed') c.pid.speed_frac = v; else if (k === 'offset') c.pid.offset_mm = v; else c.pid[k] = v; return c; }
 

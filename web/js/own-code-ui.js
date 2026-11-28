@@ -94,11 +94,12 @@ export function mountOwn(root, getRobot, openTab, loadFile) {
     dlg.append(
       el('div', { class: 'row' }, el('h2', { text: t('own.pop_h'), style: 'margin:0' }), el('span', { class: 'spacer' }), el('button', { class: 'small', text: '✕', 'aria-label': t('cmd.cancel'), onclick: close })),
       el('ol', { class: 'own-steps' },
-        st(1, 'own.pop_1', el('button', { class: 'primary small', text: t('own.copy'), onclick: () => copyText(prompt(), prev) }),
+        st(1, 'own.pop_0'),
+        st(2, 'own.pop_1', el('button', { class: 'primary small', text: t('own.copy'), onclick: () => copyText(prompt(), prev) }),
           el('button', { class: 'small', text: t('own.ref'), onclick: () => { const r = getRobot(); download(REF_NAME, generateSketch(r, r.hardware).code); } })),
-        st(2, 'own.pop_2'),
         st(3, 'own.pop_3', loadFile ? el('button', { class: 'primary small', text: t('builder.import_file'), onclick: () => { close(); loadFile(); } }) : null),
         st(4, 'own.pop_4')),
+      el('p', { class: 'muted small-note', text: t('own.pop_same') }),
       el('div', { class: 'row' }, el('button', { class: 'primary', text: t('own.pop_go'), onclick: close }),
         el('label', { class: 'toggle' }, off, el('span', { text: t('own.pop_off') }))));
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });

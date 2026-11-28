@@ -53,7 +53,7 @@ function num(group, key, labelKey, unit, opts = {}) {
 
 function buildForms() {
   $('#robot-name').value = R.name;
-  $('#drive').value = R.drive;
+  $('#drive').value = isSet(R, 'drive') ? R.drive : '';   // not chosen yet: show it, do not pretend
   // geometry
   const g = $('[data-panel="geom"]'); g.innerHTML = '';
   g.append(el('div', { class: 'card stack' }, el('h3', { text: t('builder.body_h') }),

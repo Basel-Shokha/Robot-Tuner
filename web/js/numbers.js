@@ -7,6 +7,9 @@ import * as O from './own-code.js';
 await page();
 const R = loadRobot();
 const g = (x, n = 4) => String(+(+x).toPrecision(n));
+// few encoder ticks: a speed per wheel period is mostly 0 or 1 tick
+{ const w = R.wheels, P = R.motor.wheel_pid_period_ms, tp = (w.ticks_per_rev > 0 ? (R.motor.max_speed_mps * 0.75) / (Math.PI * w.diameter_mm / 1000) * w.ticks_per_rev * P / 1000 : 0);
+  if (w.ticks_per_rev > 0 && tp < 5) { const b = $('#low-ticks'); b.hidden = false; b.textContent = t('nums.low_ticks', { n: g(w.ticks_per_rev), tp: g(tp, 2), p: P }); } }
 
 // ---- units table ----
 const tbl = $('#units-table');

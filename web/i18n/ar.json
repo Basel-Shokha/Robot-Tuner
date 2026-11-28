@@ -1311,5 +1311,18 @@
  "nav.group_tools": "",
  "noise.adv_h": "",
  "noise.adv_p": "",
- "pg.train_set": ""
+ "pg.train_set": "",
+ "tr.crash_train": "",
+ "tr.crash_test": "",
+ "pg.trained_banner": "",
+ "pg.use_trained": "",
+ "builder.drive_choose": "",
+ "gate.typical": "",
+ "gate.use_typical": "",
+ "gate.typical_note": "",
+ "tr.next_real": "",
+ "nums.pwm_only": "",
+ "nums.low_ticks": "",
+ "own.pop_0": "",
+ "own.pop_same": ""
 }

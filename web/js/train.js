@@ -155,12 +155,14 @@ function showBest() {
   $('#best-card').hidden = false;
   const c = best.cand, v = cruiseSpeed(robot, c.speed);
   $('#best').innerHTML = [['Kp', fmt(c.kp, 4)], ['Ki', fmt(c.ki, 4)], ['Kd', fmt(c.kd, 4)], [t('pg.speed_frac'), `${fmt(c.speed, 2)} (${t('pg.speed')} ${fmt(v, 3)} m/s)`],
-    [t('tr.score'), fmt(best.score, 0)], [t('tr.crash_pct'), fmt(100 * best.crash, 1) + ' %'], [t('tr.ce'), fmt(best.ce, 1) + ' mm']]
+    [t('tr.score'), fmt(best.score, 0)], [best.testCrash !== undefined ? t('tr.crash_test') : t('tr.crash_train'), fmt(100 * (best.testCrash ?? best.crash), 1) + ' %'], [t('tr.ce'), fmt(best.ce, 1) + ' mm']]
     .map(([a, b]) => `<tr><th>${a}</th><td class="num">${b}</td></tr>`).join('');
   exportCode();
 }
 function report(rep) {
   $('#report').hidden = false;
+  best.testCrash = rep[1].crash; best.rep = rep; showBest();   // the crash % shown = new starts at the trained noise (row 1x)
+  try { localStorage.setItem('rt.lastTrain', JSON.stringify({ cand: best.cand, score: best.score, crash: best.crash, ce: best.ce, testCrash: best.testCrash, rep, at: Date.now() })); } catch (e) { /* ignore */ }
   $('#rep').innerHTML = `<tr><th>${t('tr.noise')}</th><th class="num">${t('tr.crash_pct')}</th><th class="num">${t('tr.finish_pct')}</th><th class="num">${t('tr.ce')}</th><th class="num">${t('tr.he')}</th></tr>` +
     rep.map((x, i) => `<tr><td>${i}×</td><td class="num">${fmt(100 * x.crash, 1)} %</td><td class="num">${fmt(100 * x.finish, 1)} %</td><td class="num">${fmt(x.ce, 1)} mm</td><td class="num">${fmt(x.he, 1)}°</td></tr>`).join('');
 }
@@ -177,3 +179,6 @@ $('#use').addEventListener('click', () => {
   const g = gains(); const R = loadRobot();
   R.pid = { ...R.pid, kp: g.kp, ki: g.ki, kd: g.kd, speed_frac: g.speed }; saveRobot(R); toast(t('pg.saved'), 'ok');
 });
+
+// results of the last training survive a reload
+try { const L = JSON.parse(localStorage.getItem('rt.lastTrain') || 'null'); if (L && L.cand && L.rep) { best = L; report(L.rep); } } catch (e) { /* ignore */ }
