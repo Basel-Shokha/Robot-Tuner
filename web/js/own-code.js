@@ -11,6 +11,7 @@
 import { PROTOCOL, PROTOCOL_RULES, MOTION, usesBt, btName, BOARDS, DRIVER_TEXT, encoderText, edgesPerPulse, computedTicksPerRev, sketchTicks,
   normalizeHardware, pinRoles, pinLabel, sensorWireName, requiredLibraries } from './firmware-gen.js';
 import { cruiseSpeed } from './store.js';
+import { recipeLines } from './maze-recipe.js';
 import { robotToFile, FILE_HEADER } from './robotfile.js';
 
 const g4 = (x) => +(+x).toPrecision(4);
@@ -224,6 +225,9 @@ export function studentPrompt(robot, hwIn, opts = {}) {
     '```',
     '');
 
+  w('## H. Optional: maze runner recipe (ONLY if the student asks for maze driving; otherwise skip this section)',
+    'Do not add this by default. If the student wants it, add a small state machine around the steering controller:', ...recipeLines(robot),
+    'Ask the student for their maze cell size and which way to turn first. Keep every Tuner command working.', '');
   w(
     '## Check list for the student (tell them to do this after uploading)',
     '1. Upload with the Arduino IDE, open Robot Tuner -> Robot builder -> "I have my own code" -> CONNECT.',

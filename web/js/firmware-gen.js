@@ -5,6 +5,7 @@
 //
 // Pure module (no DOM): the builder page uses it, tests/js/firmware.test.mjs checks it, and
 // tools/gen_firmware_combos.mjs writes every combination for the arduino-cli compile job in CI.
+import { recipeComment } from './maze-recipe.js';
 
 // ---- boards ---------------------------------------------------------------------------------------------
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -995,6 +996,7 @@ export function generateSketch(robot, hwIn) {
     `const float SENSOR_MAX_M[N_SENSORS] = {${robot.sensors.map((q) => f(q.max_mm / 1000, 3) + 'f').join(', ')}};   // no reading = nothing within range`,
     `#define CAN_RUN ${robot.sensors.length >= 2 && li !== ri ? 1 : 0}`, '');
   w(CORE);
+  C.push('', recipeComment(robot));
   const code = C.join('\n').replace(/\bSerial\.(print|println|available|read)\(/g, 'RT_IO.$1(')
     .replace(/USB_SERIAL_\./g, 'Serial.').replace('  BT_BEGIN', bt ? `  SerialBT.begin("${btName(robot, hw)}");   // Bluetooth Low Energy name (Nordic UART Service)` : '').replace(/\n\n(?=void setup)/, '\n\n');
   // fingerprint of this sketch (every pin and number in it): the robot sends it with PONG, the site compares it with a

@@ -122,7 +122,7 @@ const int ENC_SIGN_L = -1, ENC_SIGN_R = -1;   // flip to -1 if a wheel counts ba
 const int PIN_SDA = 21, PIN_SCL = 22;
 const float WHEEL_DIAMETER_M = 0.045f;
 float wscale_l = 0.972f, wscale_r = 0.972f;   // replace with the CAL DIST suggestions (Measure: Straight drive)
-const char* SKETCH_ID = "34403c61";   // fingerprint of this sketch: PING answers it, Robot Tuner checks it is up to date
+const char* SKETCH_ID = "e3145e09";   // fingerprint of this sketch: PING answers it, Robot Tuner checks it is up to date
 float ticks_per_rev = 8291.5f;     // computed: 7 pulses x 4 edges x gear 296.125 = 8291.5; replace with the CAL TICKS result
 float track_w = 0.1249f;             // replace with the CAL TURNS result
 const int PWM_MAX = 255;
@@ -692,3 +692,27 @@ void loop() {
   }
 }
 
+
+/* ======================= MAZE RUNNER RECIPE (example, not compiled) =======================
+ * The trained PID only drives straight between walls. A simple maze loop around it:
+ *   1. Drive straight with the trained PID (section D / runPid()) at the cruise speed.
+ *   2. Every step, check the front sensor (index 1). When it reads less than STOP_FRONT_M = 0.07 m, stop: the robot is about in the middle of the cell, facing a wall.
+ *   3. Count encoder ticks while driving: one cell = about CELL_TICKS = 16422 ticks (cell 280 mm, change it to your maze).
+ *   4. A side sensor reading more than OPEN_M = 0.252 m means an opening on that side. The PID was trained to drive straight past openings; use them only to choose where to turn.
+ *   5. Turn 90° on the spot with the encoders: one wheel forward, the other back, about TURN_TICKS = 5753 ticks each (from the measured track width). Check it with CAL SPIN and correct it.
+ *   6. Reset the PID (integral and previous error = 0) after every turn, then go back to 1.
+ *
+ *   const float STOP_FRONT_M = 0.07f, OPEN_M = 0.252f;
+ *   const long CELL_TICKS = 16422, TURN_TICKS = 5753;
+ *   enum { STRAIGHT, TURN } mode = STRAIGHT;
+ *   void mazeStep() {                       // call from loop() after the sensors are read
+ *     if (mode == STRAIGHT) {
+ *       if (dist[1] < STOP_FRONT_M) { stopMotors(); pickTurn(); mode = TURN; resetTicks(); }
+ *       else runPid();                        // the trained gains, constant cruise speed
+ *     } else if (abs(ticksL()) >= TURN_TICKS && abs(ticksR()) >= TURN_TICKS) {
+ *       stopMotors(); resetPid(); mode = STRAIGHT;
+ *     }
+ *   }
+ *   pickTurn(): left if the left side is open, else right if open, else turn around (two turns).
+ * Names (dist, runPid, ticksL ...) are placeholders: map them to the functions in this sketch.
+ * ========================================================================================= */
