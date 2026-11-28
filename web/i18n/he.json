@@ -1325,5 +1325,7 @@
  "nums.low_ticks": "",
  "own.pop_0": "",
  "own.pop_same": "",
- "tr.crash_bad": ""
+ "tr.crash_bad": "",
+ "builder.chk_slow_sensor": "",
+ "fw.pin_missing": ""
 }

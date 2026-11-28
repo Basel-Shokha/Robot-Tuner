@@ -139,8 +139,12 @@ export function cruiseSpeed(r, speedFrac = r.pid.speed_frac) {
 }
 
 export function loopPeriodMs(r) {
-  if (r.timing && r.timing.loop_ms > 0) return r.timing.loop_ms;
-  return Math.max(...r.sensors.map((s) => s.period_ms || 25));
+  const slow = Math.max(...r.sensors.map((s) => s.period_ms || 25));   // the slowest sensor (HC-SR04: 60 ms)
+  if (r.timing && r.timing.loop_ms > 0) {
+    // a measured loop period is what it is; a typed / default one cannot be faster than the sensors can give readings
+    return (r.source || {})['timing.loop_ms'] === 'MEASURED' ? r.timing.loop_ms : Math.max(r.timing.loop_ms, slow);
+  }
+  return slow;
 }
 
 // ---- robot -> engine config (key value object; see sim/rt_engine.hpp ApplyKey) ----------------------

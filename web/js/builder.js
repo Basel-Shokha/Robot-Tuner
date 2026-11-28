@@ -39,7 +39,7 @@ function num(group, key, labelKey, unit, opts = {}) {
   inp.addEventListener('input', () => {
     const v = parseFloat(inp.value);
     if (!Number.isFinite(v)) return;
-    obj[key] = v; mark(path); src.textContent = 'TYPED'; src.className = 'pill src'; src.hidden = false; inp.classList.remove('unset'); commit();
+    obj[key] = v; mark(path); src.textContent = 'TYPED'; src.className = 'pill src'; src.hidden = false; inp.classList.remove('unset'); if (hand) hand.classList.add('done'); commit();
   });
   if (!set) inp.classList.add('unset');
   const tag = set ? (R.source[path] || (R.all_set ? 'SET' : 'DATASHEET')) : 'N/A';
@@ -47,7 +47,7 @@ function num(group, key, labelKey, unit, opts = {}) {
   const need = REQUIRED.has(full) ? el('span', { class: 'req', text: ' *', title: t('builder.req_hint') }) : null;
   const ms = measureStep(full);
   const meas = ms ? el('a', { class: 'measure-link', href: `#measure-${ms}`, title: t('builder.measure_hint'), text: '📏 ' + t('builder.measure') }) : null;
-  const hand = isHand(full) ? el('button', { type: 'button', class: 'small hand-btn', text: t('builder.hand') + ' 📏', title: t('builder.hand_hint'), onclick: (e) => { e.preventDefault(); showHand(full, labelKey); } }) : null;
+  const hand = isHand(full) ? el('button', { type: 'button', class: 'small hand-btn' + (set ? ' done' : ''), text: t('builder.hand') + ' 📏', title: t('builder.hand_hint'), onclick: (e) => { e.preventDefault(); showHand(full, labelKey); } }) : null;
   return el('label', { class: 'field' }, el('span', {}, el('span', { text: t(labelKey) }), need, unit ? el('span', { class: 'muted', text: ` (${unit})` }) : null, ' ', src, meas ? ' ' : null, meas, hand ? ' ' : null, hand), inp);
 }
 
@@ -243,10 +243,12 @@ function checks() {
   if (!left && !right) out.push(['bad', t('builder.chk_noside')]);
   else if (!(left && right)) out.push(['warn', t('builder.chk_oneside')]);
   else out.push(['ok', t('builder.chk_twoside')]);
+  { const slow = Math.max(...R.sensors.map((s) => s.period_ms || 25));
+    if (R.timing.loop_ms < slow && (R.source || {})['timing.loop_ms'] !== 'MEASURED') out.push(['warn', t('builder.chk_slow_sensor', { loop: R.timing.loop_ms, s: slow })]); }
   if (R.wheels.track_mm > R.body.width_mm + 2 * R.wheels.width_mm) out.push(['warn', t('builder.chk_wheels_out')]);
   if (Math.abs(R.wheels.track_effective_mm - R.wheels.track_mm) > 0.25 * R.wheels.track_mm) out.push(['warn', t('builder.chk_track_eff')]);
   R.sensors.forEach((s, i) => {
-    if (s.x_mm > R.body.front_mm + 15 || s.x_mm < -R.body.rear_mm - 15 || Math.abs(s.y_mm) > R.body.width_mm / 2 + 15) out.push(['warn', t('builder.chk_sensor_out', { n: i + 1 })]);
+    if (isSet(R, `sensors.${i}.x_mm`) && isSet(R, 'body.front_mm') && isSet(R, 'body.width_mm') && (s.x_mm > R.body.front_mm + 15 || s.x_mm < -R.body.rear_mm - 15 || Math.abs(s.y_mm) > R.body.width_mm / 2 + 15)) out.push(['warn', t('builder.chk_sensor_out', { n: i + 1 })]);
   });
   if (R.drive === '4wd' && R.wheels.wheelbase_mm < R.wheels.diameter_mm) out.push(['warn', t('builder.chk_wheelbase')]);
   if (side.length && Math.min(...side.map((s) => s.max_mm)) < 150) out.push(['warn', t('builder.chk_range')]);
@@ -355,8 +357,14 @@ function markSuggested() { for (const f of allFields(R)) if (f.path.startsWith('
 function pinSelect(obj, key, labelKey, vars) {
   const hw = R.hardware, B = BOARDS[hw.board];
   const opts = [[-1, '—'], ...B.pins.map((p) => [p, `${pinLabel(hw.board, p)}${pinTags(hw.board, p).length ? '  · ' + pinTags(hw.board, p).join(' ') : ''}`])];
-  const s = fwSel(opts, obj[key] ?? -1, (v) => { obj[key] = +v; markHw(obj, key); fwChanged(false); });
-  return el('label', { class: 'field' }, el('span', { text: t(labelKey, vars) }), s);
+  const note = el('small', { class: 'pin-note' });
+  // a pin the sketch needs but nobody chose: say so (an unset EN pin = that motor never turns); also show the
+  // selected pin's notes in full (the option text gets cut)
+  const show = (v) => { const need = ['a', 'b', 'en', 'trig', 'echo', 'analog'].includes(key) && +v < 0, tags = +v >= 0 ? pinTags(hw.board, +v) : [];
+    note.textContent = need ? t('fw.pin_missing') : tags.length ? tags.join(' · ') : ''; note.classList.toggle('warn-text', need); s.classList.toggle('missing', need); };
+  const s = fwSel(opts, obj[key] ?? -1, (v) => { obj[key] = +v; markHw(obj, key); show(v); fwChanged(false); });
+  show(obj[key] ?? -1);
+  return el('label', { class: 'field' }, el('span', { text: t(labelKey, vars) }), s, note);
 }
 function fwNum(obj, key, labelKey, step = 'any') {
   const inp = el('input', { type: 'number', step, value: obj[key] });
@@ -416,7 +424,9 @@ function buildFirmware() {
   // encoders
   const e = hw.encoder;
   const enc = el('div', { class: 'card stack' }, el('h3', { text: t('fw.enc_h') }),
-    fwField('fw.enc', fwSel(ENCODERS.map((k) => [k, t('fw.enc.' + k)]), e.type, (v) => { e.type = v; mark('hardware.encoder.type'); R.hardware = suggestPins(R, hw, true).hw; markSuggested(); fwChanged(true, true); }), 'fw.enc_note.' + e.type));
+    fwField('fw.enc', fwSel(ENCODERS.map((k) => [k, t('fw.enc.' + k)]), e.type, (v) => { const was = e.type; e.type = v; mark('hardware.encoder.type');
+      // another kind of encoder: its typical numbers, not the old one's (slot discs sit on the wheel: 20 slots, gear 1)
+      if (v === 'single' && was !== 'single') { e.ppr = 20; e.gear = 1; } else if (v === 'quadrature' && was !== 'quadrature') { e.ppr = 11; e.gear = 30; } R.hardware = suggestPins(R, hw, true).hw; markSuggested(); fwChanged(true, true); }), 'fw.enc_note.' + e.type));
   if (e.type === 'quadrature' && B.arch === 'avr') {
     enc.append(fwField('fw.avr_mode', fwSel([['x1', t('fw.avr_x1')], ['x4', t('fw.avr_x4')]], e.avr_mode, (v) => { e.avr_mode = v; mark('hardware.encoder.avr_mode'); R.hardware = suggestPins(R, hw, true).hw; markSuggested(); fwChanged(true, true); })));
   }

@@ -491,3 +491,6 @@ input.pwm-val { width: 4.5em; }
   .tool.pretrain > :not(.side) { display: none; }
   body[data-page="builder"] .tool > .side { position: static; max-height: none; overflow: visible; }
 }
+.pin-note { display: block; font-size: .74rem; color: var(--muted); }
+select.missing { border-color: #c8352e; }
+.hand-btn.done { border-color: var(--line); color: var(--muted); }
