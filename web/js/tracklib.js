@@ -19,6 +19,7 @@ function store(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } 
 export function saveMyTrack(name, track) {
   const list = myTracks();
   const id = 'm' + Date.now().toString(36);
+  const names = new Set(list.map((x) => x.name)); let n = 2; const base = name; while (names.has(name)) name = `${base} (${n++})`;   // no two tracks with the same name
   const { preset, points, width_mm, radius_mm, closed, imported } = track;
   list.push({ id, name, track: { preset, points, width_mm, radius_mm, closed, imported } });
   store(list);

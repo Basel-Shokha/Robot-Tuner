@@ -31,7 +31,7 @@ function rebuildSet() {
     const tr = compiled[i];
     const warn = tr && tr.room < 8 ? el('small', { class: 'warn-text', text: t('ts.tight', { r: Math.max(0, tr.room).toFixed(0) }) }) : null;
     box.append(el('figure', { class: 'set-item' + (tr ? '' : ' bad') }, cv,
-      el('figcaption', {}, el('span', { text: trackName(d, t) + (tr ? ` · ${tr.length.toFixed(1)} m` : '') }),
+      el('figcaption', {}, el('span', {}, trackName(d, t), tr ? el('span', { class: 'len', text: ` · ${tr.length.toFixed(1)} m` }) : null),
         el('button', { type: 'button', class: 'x', title: t('ts.remove'), 'aria-label': t('ts.remove'), text: '✕', onclick: () => { SET.items.splice(i, 1); rebuildSet(); setupText(); } })), warn));
     drawThumb(cv, tr, robot, isDark());
   });
@@ -112,7 +112,7 @@ $('#start').addEventListener('click', async () => {
   const t0 = performance.now();
   $('#status').textContent = t('tr.starting', { n: N });
   await initWorkers();
-  fit.clear(); crash.clear();
+  $('#plots').hidden = false; fit.clear(); crash.clear();
   const total = grid(robot, env, ts).length + E.gens * E.pop + 3 * 1;
   let doneAll = 0;
   const prog = (extra) => { const f = Math.min(1, (doneAll + extra) / total); $('#bar').style.width = (100 * f).toFixed(1) + '%';

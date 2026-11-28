@@ -51,7 +51,7 @@ export class TimePlot {
     if (!Number.isFinite(y0)) { y0 = -1; y1 = 1; }
     if (y1 - y0 < 1e-9) { y0 -= 1; y1 += 1; }
     const pad = (y1 - y0) * 0.08; y0 -= pad; y1 += pad;
-    const L = 40, R = 6, T = 6, B = 16, W = this.w - L - R, H = this.h - T - B;
+    const L = 40, R = 18, T = 6, B = 16, W = this.w - L - R, H = this.h - T - B;
     const X = (t) => L + (t - t0) / (t1 - t0) * W, Y = (y) => T + (1 - (y - y0) / (y1 - y0)) * H;
     g.strokeStyle = css('--grid'); g.fillStyle = css('--muted'); g.font = '10px system-ui'; g.lineWidth = 1;
     const ticks = niceTicks(y0, y1, 4);
