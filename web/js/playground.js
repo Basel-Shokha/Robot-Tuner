@@ -142,6 +142,9 @@ function render() {
   // clipping lesson: which wheel is cut at v_max, and the turn the PID asked for vs the turn the wheels can give
   const clipTxt = s && (s[S.clip_l] || s[S.clip_r])
     ? ' · ' + t('pg.clipped', { w: t(s[S.clip_l] && s[S.clip_r] ? 'pg.both_wheels' : s[S.clip_l] ? 'pg.left_wheel' : 'pg.right_wheel'), a: fmt(s[S.turn], 3), r: fmt(s[S.real_turn], 3) }) : '';
+  const ce = s ? s[S.center_err] * 1000 : 0;   // + = left of the centre line
+  $('#offc').textContent = !s ? '' : Math.abs(ce) < 0.5 ? t('pg.off_mid') : t(ce > 0 ? 'pg.off_left' : 'pg.off_right', { mm: fmt(Math.abs(ce), 1) });
+  $('#offc').classList.toggle('far', Math.abs(ce) > 15);
   $('#ov').textContent = `${t('sim.time')} ${fmt(st.t, 1)} s · ${t('sim.mean_ce')} ${fmt(st.meanCe, 1)} mm` + (scene.loopLength ? ' · ' + t('sim.laps', { n: st.laps }) : '') + clipTxt + (st.crashed ? ' · ' + t('sim.crashed') : '');
   $('#ov').classList.toggle('clipping', !!clipTxt);
   if (runners.length > 1) runners.forEach((r, i) => { plots.ce.setData(i, r.h.t, r.h.ce); plots.he.setData(i, r.h.t, r.h.he); });

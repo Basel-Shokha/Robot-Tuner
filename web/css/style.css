@@ -470,3 +470,7 @@ input.pwm-val { width: 4.5em; }
 .warn-text { color: var(--amber-ink); font-size: .74rem; }
 .draw-dialog { max-width: min(680px, calc(100vw - 24px)); }
 .draw-cv { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-s); cursor: crosshair; background: #fff; }
+
+.offc { position: absolute; right: 10px; top: 10px; background: var(--panel); border: 2px solid var(--green); color: var(--ink); border-radius: var(--r-s); padding: 4px 10px; font: 600 1rem var(--mono); }
+.offc:empty { display: none; }
+.offc.far { border-color: #c8352e; color: #c8352e; }

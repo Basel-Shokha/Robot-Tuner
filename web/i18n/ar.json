@@ -1301,5 +1301,8 @@
  "ts.draw_undo": "",
  "ts.draw_clear": "",
  "ts.draw_cancel": "",
- "pg.track_draw": ""
+ "pg.track_draw": "",
+ "pg.off_left": "",
+ "pg.off_right": "",
+ "pg.off_mid": ""
 }

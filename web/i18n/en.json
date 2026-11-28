@@ -1299,5 +1299,8 @@
  "ts.draw_undo": "Undo",
  "ts.draw_clear": "Clear",
  "ts.draw_cancel": "Cancel",
- "pg.track_draw": "✏️ Draw a new track…"
+ "pg.track_draw": "✏️ Draw a new track…",
+ "pg.off_left": "Off centre: {mm} mm ← left",
+ "pg.off_right": "Off centre: {mm} mm right →",
+ "pg.off_mid": "Off centre: 0 mm (in the middle)"
 }
