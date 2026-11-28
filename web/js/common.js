@@ -53,8 +53,8 @@ async function buildPage() {
   app.innerHTML = `
     <aside class="rail" id="rail" aria-label="${t('nav.menu')}">
       <a class="brand" href="index.html">${LOGO}<span>Robot Tuner</span></a>
+      <a class="learn-gold${id === 'tutorial' ? ' on' : ''}" href="tutorial.html"${id === 'tutorial' ? ' aria-current="page"' : ''}>🎓 ${t('nav.learn_pid')}</a>
       ${group('steps', 'nav.group_steps', STEPS, `<ol class="track">${STEPS.map((p, i) => `<li class="${p.id === id ? 'current' : seen.has(p.id) ? 'visited' : ''}"><a href="${p.href}"${p.id === id ? ' aria-current="page"' : ''}><span class="stop"><span>${i + 1}</span></span>${t(p.key)}</a></li>`).join('')}</ol>`)}
-      ${group('learn', 'nav.group_learn', LEARN, `<nav class="rail-links">${LEARN.map(link).join('')}</nav>`)}
       ${group('beyond', 'nav.group_beyond', BEYOND, `<nav class="rail-links">${BEYOND.map(link).join('')}</nav>`)}
       <div class="rail-foot">
         <button class="primary save-robot" type="button">💾 ${t('save.btn')}</button>
@@ -81,6 +81,7 @@ async function buildPage() {
     const line = document.createElement('div');
     line.className = 'stepline';
     line.innerHTML = (si >= 0 ? `<b>${t('page.step', { n: si + 1, total: STEPS.length })}</b>` : '<span></span>')
+      + (id === 'train' || id === 'playground' ? `<a class="btn small trouble-btn" href="troubleshoot.html">🔧 ${t('nav.trouble_pid')}</a>` : '')
       + `<button type="button" class="small guide-btn" aria-label="${t('tour.btn_label')}"><span aria-hidden="true">?</span> ${t('tour.btn')}</button>`;
     const head = document.createElement('div');
     head.className = 'page-head';

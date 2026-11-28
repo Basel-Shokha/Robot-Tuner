@@ -1304,5 +1304,8 @@
  "pg.track_draw": "",
  "pg.off_left": "",
  "pg.off_right": "",
- "pg.off_mid": ""
+ "pg.off_mid": "",
+ "nav.learn_pid": "",
+ "nav.trouble_pid": "",
+ "tr.own_numbers": ""
 }

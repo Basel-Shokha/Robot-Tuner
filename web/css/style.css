@@ -474,3 +474,9 @@ input.pwm-val { width: 4.5em; }
 .offc { position: absolute; right: 10px; top: 10px; background: var(--panel); border: 2px solid var(--green); color: var(--ink); border-radius: var(--r-s); padding: 4px 10px; font: 600 1rem var(--mono); }
 .offc:empty { display: none; }
 .offc.far { border-color: #c8352e; color: #c8352e; }
+
+/* sidebar: Learn PID, golden, on top */
+.learn-gold { display: block; margin: 4px 16px 10px; padding: 10px 14px; border-radius: var(--r-s); text-align: center; font-weight: 700; text-decoration: none;
+  color: #3a2a00; background: linear-gradient(180deg, #ffd65a, #e9a820); border: 1px solid #c98d12; box-shadow: 0 1px 0 rgb(255 255 255 / .5) inset, 0 2px 6px rgb(201 141 18 / .35); }
+.learn-gold:hover, .learn-gold.on { background: linear-gradient(180deg, #ffe07a, #f0b52c); color: #2a1e00; }
+.stepline .trouble-btn { margin-inline-start: auto; margin-inline-end: 8px; }
