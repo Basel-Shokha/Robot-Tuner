@@ -485,3 +485,9 @@ input.pwm-val { width: 4.5em; }
 .noise-box summary { cursor: pointer; font-weight: 600; }
 .set-item .len { white-space: nowrap; }
 .manual-toggle { border: 2px dashed var(--amber, #e9a820); border-radius: var(--r-s); padding: 8px 12px; font-weight: 600; background: var(--panel); }
+
+@media (min-width: 1101px) {
+  .tool.wide-side.pretrain { grid-template-columns: minmax(0, 760px) 0; }
+  .tool.pretrain > :not(.side) { display: none; }
+  body[data-page="builder"] .tool > .side { position: static; max-height: none; overflow: visible; }
+}

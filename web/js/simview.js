@@ -127,7 +127,8 @@ export class Runner {
 
 /** Draw the scene; runners[0] is the lead (rays + full colour), the others are ghosts. */
 export function drawScene(view, scene, runners, opts = {}) {
-  const lead = runners[0];
+  // the camera follows a robot that is still driving (a crashed ghost must not freeze the view)
+  const lead = runners.find((r) => r.alive) || runners[0];
   if (opts.follow !== false && lead && lead.last && !view.userMoved) {
     if (scene.endless) {
       const W = scene.env.width_mm / 1000;

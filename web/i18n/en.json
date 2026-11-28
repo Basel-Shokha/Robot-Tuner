@@ -1243,7 +1243,7 @@
  "builder.measure_hint": "Measure this value with the robot (opens its step on the Measure tab). Or type it here, or load it from a robot file: it is the same value.",
  "builder.req_legend": "= needed before you can simulate. Everything else can stay N/A for now.",
  "builder.req_hint": "Needed before you can simulate (Corridor, Train, Playground).",
- "ms.progress": "{n} of {total} measured",
+ "ms.progress": "{n} of {total} steps have a value (measured, typed or from a file)",
  "ms.next_is": "next: {name}",
  "ms.go": "Go",
  "ms.all_done": "all done: save your robot file, then the Corridor.",
@@ -1318,9 +1318,10 @@
  "gate.typical": "typical: {v}",
  "gate.use_typical": "Use typical values for the rest, for now",
  "gate.typical_note": "They are marked TYPICAL. The simulation is only as good as the values: measure them later and train again.",
- "tr.next_real": "<b>Now on your real robot:</b><ol><li>Press <b>Choose these gains</b>, then try them in the Playground.</li><li>Robot builder → Firmware: download the sketch again (it now has these gains) and upload it. Own code: copy the numbers from <a href=\"numbers.html\">What these numbers mean</a>.</li><li>Put the robot in a real corridor and press RUN. If it wobbles or drifts, see <a href=\"troubleshoot.html\">Troubleshooting PID</a>.</li><li>Values marked TYPICAL or DATASHEET? Measure them (📏 Measure tab) and train again: better numbers, better gains.</li></ol>",
+ "tr.next_real": "<b>Now on your real robot:</b><ol><li>Press <b>Choose these gains</b>, then try them in the Playground.</li><li><b>Generated code:</b> <a class=\"btn small\" href=\"builder.html#firmware\">Get my sketch (.ino) →</a> (Robot builder → Firmware; it now has these gains) and upload it. <b>Own code:</b> copy the numbers from <a href=\"numbers.html\">What these numbers mean</a>; the Export files below are only for own code.</li><li>Put the robot in a real corridor and press RUN. If it wobbles or drifts, see <a href=\"troubleshoot.html\">Troubleshooting PID</a>.</li><li>Values marked TYPICAL or DATASHEET? Measure them (📏 Measure tab) and train again: better numbers, better gains.</li></ol>",
  "nums.pwm_only": "<b>Your code sets PWM directly (no wheel speed loop)?</b> You can still use the steering gains. The steering PID gives a turn in m/s; turn it into PWM with your measured top speed: <code>pwm = 255 × v / v_max</code> for each wheel (v_left = base − turn, v_right = base + turn). This works if both wheels are about equally strong. If one side is weaker the robot drifts: then a wheel speed loop (the numbers in the “Wheel” rows) fixes it.",
  "nums.low_ticks": "Your encoder gives only {n} ticks per wheel turn. At the cruise speed that is about {tp} ticks per {p} ms: too few to measure a wheel speed every period. Count over a longer time (e.g. 50–100 ms), or use the PWM-only way above.",
  "own.pop_0": "<b>Fill in your hardware</b> on this page (step 1): board, motor driver, sensors, encoders and their pins.",
- "own.pop_same": "Steps 1–3 here are the same as the numbered steps on the page."
+ "own.pop_same": "Steps 1–3 here are the same as the numbered steps on the page.",
+ "tr.crash_bad": "{p} % crashes is too many to trust on the real robot. Try a lower cruise speed (slider above), remove the narrowest tracks, or train again with Normal."
 }

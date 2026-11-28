@@ -475,4 +475,4 @@ const goStep = (id) => { if (!id) return; open.add(id); render(); setTimeout(() 
 if (wanted) goStep(wanted);
 window.addEventListener('hashchange', () => goStep(stepOf()));
 // values typed on the other tabs: use them (the steps re-read the robot when they draw)
-window.addEventListener('robot-changed', (e) => { if (e.detail !== R) R = loadRobot(); });
+window.addEventListener('robot-changed', (e) => { if (e.detail !== R) { R = loadRobot(); render(); } });   // e.g. a robot file loaded on another tab

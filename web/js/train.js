@@ -67,6 +67,7 @@ function setupText() {
   try { localStorage.setItem('rt.train', JSON.stringify(TS)); } catch (e) { /* ignore */ }
 }
 { const inp = $('#t-angle'); inp.value = TS.angle_deg; inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { TS.angle_deg = v; setupText(); } }); }
+document.querySelector('.tool').classList.add('pretrain');   // nothing to show on the right before training: the set gets the width
 rebuildSet();
 noiseBox($('#noise'), (nz) => { pageEnv.noise = nz; setupText(); });
 setupText();
@@ -112,7 +113,7 @@ $('#start').addEventListener('click', async () => {
   const t0 = performance.now();
   $('#status').textContent = t('tr.starting', { n: N });
   await initWorkers();
-  $('#plots').hidden = false; fit.clear(); crash.clear();
+  $('#plots').hidden = false; document.querySelector('.tool').classList.remove('pretrain'); fit.clear(); crash.clear();
   const total = grid(robot, env, ts).length + E.gens * E.pop + 3 * 1;
   let doneAll = 0;
   const prog = (extra) => { const f = Math.min(1, (doneAll + extra) / total); $('#bar').style.width = (100 * f).toFixed(1) + '%';
@@ -157,6 +158,8 @@ function showBest() {
   $('#best').innerHTML = [['Kp', fmt(c.kp, 4)], ['Ki', fmt(c.ki, 4)], ['Kd', fmt(c.kd, 4)], [t('pg.speed_frac'), `${fmt(c.speed, 2)} (${t('pg.speed')} ${fmt(v, 3)} m/s)`],
     [t('tr.score'), fmt(best.score, 0)], [best.testCrash !== undefined ? t('tr.crash_test') : t('tr.crash_train'), fmt(100 * (best.testCrash ?? best.crash), 1) + ' %'], [t('tr.ce'), fmt(best.ce, 1) + ' mm']]
     .map(([a, b]) => `<tr><th>${a}</th><td class="num">${b}</td></tr>`).join('');
+  const bad = (best.testCrash ?? 0) > 0.2; let w = $('#crash-warn'); if (!w) { w = el('p', { id: 'crash-warn', class: 'notice warn' }); $('#best').after(w); }
+  w.hidden = !bad; w.textContent = bad ? t('tr.crash_bad', { p: fmt(100 * best.testCrash, 0) }) : '';
   exportCode();
 }
 function report(rep) {
@@ -181,4 +184,4 @@ $('#use').addEventListener('click', () => {
 });
 
 // results of the last training survive a reload
-try { const L = JSON.parse(localStorage.getItem('rt.lastTrain') || 'null'); if (L && L.cand && L.rep) { best = L; report(L.rep); } } catch (e) { /* ignore */ }
+try { const L = JSON.parse(localStorage.getItem('rt.lastTrain') || 'null'); if (L && L.cand && L.rep) { best = L; document.querySelector('.tool').classList.remove('pretrain'); report(L.rep); } } catch (e) { /* ignore */ }

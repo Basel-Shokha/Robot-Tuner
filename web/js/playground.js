@@ -119,7 +119,7 @@ function refreshMine() {
   const mine = myTracks();
   sel.append(el('option', { value: 'endless', text: t('corr.mode_endless') }),
     el('option', { value: 'maze', text: t('pg.track_maze') }),
-    el('optgroup', { label: t('pg.train_set') }, ...loadSet(robot).items.map((d, i) => el('option', { value: 'set:' + i, text: trackName(d, t) }))),
+    el('optgroup', { label: t('pg.train_set') }, ...loadSet(robot).items.map((d, i) => (d.kind === 'mine' ? null : el('option', { value: 'set:' + i, text: trackName(d, t) }))).filter(Boolean)),   // drawn ones are listed under My tracks
     el('optgroup', { label: t('ts.mine') }, ...(mine.length ? mine.map((m) => el('option', { value: 'mine:' + m.id, text: m.name })) : [el('option', { value: '', disabled: true, text: t('ts.mine_none') })])),
     el('optgroup', { label: t('lib.shapes') }, ...Object.keys(TRACK_PRESETS).map((k) => el('option', { value: k, text: t('track.' + k) }))),
     el('option', { value: 'draw', text: t('pg.track_draw') }));
@@ -188,7 +188,7 @@ function loop(ts) {
     const dt = runners[0].dt, n = Math.floor(acc / dt); acc -= n * dt;
     for (const r of runners) r.step(n);
     scene.update(runners);
-    if (runners.every((r) => !r.alive) || runners[0].last[S.t] > env.duration_s) { running = false; $('#run').textContent = t('sim.run'); }
+    if (runners.every((r) => !r.alive) || Math.max(...runners.map((r) => (r.last ? r.last[S.t] : 0))) > env.duration_s) { running = false; $('#run').textContent = t('sim.run'); }
     render(); if (++tick % 15 === 0 || !running) table();
   }
   lastT = ts; requestAnimationFrame(loop);
