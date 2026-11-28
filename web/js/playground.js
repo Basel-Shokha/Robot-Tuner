@@ -6,6 +6,8 @@ import { loadEngine, S } from './engine.js';
 import { loadEnv, TRACK_PRESETS, isLoopPreset } from './corridor.js';
 import { myTracks } from './tracklib.js';
 import { drawTrack } from './trackedit.js';
+import { noiseBox } from './noise-ui.js';
+import { loadSet, compileTrack, trackName } from './trackset.js';
 import { Scene, Runner, drawScene } from './simview.js';
 import { View, css, PALETTE } from './draw.js';
 import { TimePlot } from './plot.js';
@@ -79,9 +81,9 @@ let pick = 'endless';
 function setTrack(v) {
   pick = v; const e0 = loadEnv();
   env.errors = JSON.parse(JSON.stringify(e0.errors));
-  if (v === 'corridor') { env.mode = e0.mode; env.track = { ...e0.track }; }
-  else if (v === 'maze') { env.mode = 'endless'; env.errors.openings = { ...env.errors.openings, on: true, per_m: 1.5, cell_mm: env.width_mm + 120 }; }
+  if (v === 'maze') { env.mode = 'endless'; env.errors.openings = { ...env.errors.openings, on: true, per_m: 1.5, cell_mm: env.width_mm + 120 }; }
   else if (v === 'draw') { drawTrack(robot, env.width_mm).then((id) => { refreshMine(); if (id) { trackSel.value = 'mine:' + id; setTrack('mine:' + id); } else trackSel.value = pick === 'draw' ? 'endless' : pick; }); return; }
+  else if (v.startsWith('set:')) { const d = loadSet(robot).items[+v.slice(4)], c = d && compileTrack(d, robot); if (!c) return; env.mode = 'track'; env.track = { ...env.track, points: null, imported: c }; }
   else if (v.startsWith('mine:')) { const m = myTracks().find((x) => x.id === v.slice(5)); if (!m) return; env.mode = 'track'; env.track = { ...env.track, ...m.track, src: null, imported: m.track.imported || null }; if (!m.track.points && !m.track.imported) env.track.points = null; }
   else if (v === 'endless') env.mode = 'endless';
   else { env.mode = 'track'; env.track = { ...env.track, preset: v, points: null, src: null, imported: null, closed: isLoopPreset(v) }; }
@@ -100,6 +102,7 @@ function buildTrackPick() {
     el('label', { class: 'toggle' }, rnd, el('span', { text: t('corr.start_random') })));
 }
 const startInputs = {};
+noiseBox($('#noise'), (nz) => { env.noise = nz; restart(); });
 let trackSel = null;
 /** the track menu: endless, maze, My tracks (drawn here or on Train PID), shapes, draw a new one */
 function refreshMine() {
@@ -107,10 +110,10 @@ function refreshMine() {
   const mine = myTracks();
   sel.append(el('option', { value: 'endless', text: t('corr.mode_endless') }),
     el('option', { value: 'maze', text: t('pg.track_maze') }),
+    el('optgroup', { label: t('pg.train_set') }, ...loadSet(robot).items.map((d, i) => el('option', { value: 'set:' + i, text: trackName(d, t) }))),
     el('optgroup', { label: t('ts.mine') }, ...(mine.length ? mine.map((m) => el('option', { value: 'mine:' + m.id, text: m.name })) : [el('option', { value: '', disabled: true, text: t('ts.mine_none') })])),
     el('optgroup', { label: t('lib.shapes') }, ...Object.keys(TRACK_PRESETS).map((k) => el('option', { value: k, text: t('track.' + k) }))),
-    el('option', { value: 'draw', text: t('pg.track_draw') }),
-    el('option', { value: 'corridor', text: t('pg.track_corridor') }));
+    el('option', { value: 'draw', text: t('pg.track_draw') }));
   if (v) sel.value = v;
 }
 function restart() {

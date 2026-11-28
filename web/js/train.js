@@ -6,6 +6,7 @@ import { loadEnv } from './corridor.js';
 import { grid, mutate, rngJS, trainEnv, defaultTrainSettings, robotWidthMm } from './train-core.js';
 import { loadSet, saveSet, defaultSet, compileTrack, trackName, drawThumb, generalWidth } from './trackset.js';
 import { drawTrack } from './trackedit.js';
+import { noiseBox } from './noise-ui.js';
 import { myTracks } from './tracklib.js';
 import { TRACK_PRESETS } from './corridor.js';
 import { TimePlot } from './plot.js';
@@ -67,6 +68,7 @@ function setupText() {
 }
 { const inp = $('#t-angle'); inp.value = TS.angle_deg; inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (Number.isFinite(v)) { TS.angle_deg = v; setupText(); } }); }
 rebuildSet();
+noiseBox($('#noise'), (nz) => { pageEnv.noise = nz; setupText(); });
 setupText();
 // the cruise speed is chosen here, not trained: base = v_min + speed_frac (v_max - v_min)
 let speedFrac = robot.pid.speed_frac;   // the robot's own value (shared by every page)

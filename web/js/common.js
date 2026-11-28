@@ -14,9 +14,8 @@ export const LEARN = [
   { id: 'troubleshoot', href: 'troubleshoot.html', key: 'nav.troubleshoot' },
   { id: 'numbers', href: 'numbers.html', key: 'nav.numbers' },
 ];
-export const TOOLS = [{ id: 'corridor', href: 'corridor.html', key: 'nav.corridor' }];
 export const BEYOND = [{ id: 'maze', href: 'maze.html', key: 'nav.maze' }];
-export const PAGES = [{ id: 'index', href: 'index.html', key: 'nav.home' }, ...STEPS, ...LEARN, ...TOOLS, ...BEYOND];
+export const PAGES = [{ id: 'index', href: 'index.html', key: 'nav.home' }, ...STEPS, ...LEARN, ...BEYOND];
 
 const LOGO = '<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="2" width="2.5" height="22" rx="1" fill="currentColor"/>'
   + '<rect x="22.5" y="2" width="2.5" height="22" rx="1" fill="currentColor"/><rect x="8.5" y="7" width="9" height="12" rx="2" fill="#e8a10c"/></svg>';
@@ -56,7 +55,6 @@ async function buildPage() {
       <a class="brand" href="index.html">${LOGO}<span>Robot Tuner</span></a>
       <a class="learn-gold${id === 'tutorial' ? ' on' : ''}" href="tutorial.html"${id === 'tutorial' ? ' aria-current="page"' : ''}>🎓 ${t('nav.learn_pid')}</a>
       ${group('steps', 'nav.group_steps', STEPS, `<ol class="track">${STEPS.map((p, i) => `<li class="${p.id === id ? 'current' : seen.has(p.id) ? 'visited' : ''}"><a href="${p.href}"${p.id === id ? ' aria-current="page"' : ''}><span class="stop"><span>${i + 1}</span></span>${t(p.key)}</a></li>`).join('')}</ol>`)}
-      ${group('tools', 'nav.group_tools', TOOLS, `<nav class="rail-links">${TOOLS.map(link).join('')}</nav>`)}
       ${group('beyond', 'nav.group_beyond', BEYOND, `<nav class="rail-links">${BEYOND.map(link).join('')}</nav>`)}
       <div class="rail-foot">
         <button class="primary save-robot" type="button">💾 ${t('save.btn')}</button>

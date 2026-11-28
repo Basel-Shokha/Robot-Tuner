@@ -1308,5 +1308,8 @@
  "nav.learn_pid": "",
  "nav.trouble_pid": "",
  "tr.own_numbers": "",
- "nav.group_tools": ""
+ "nav.group_tools": "",
+ "noise.adv_h": "",
+ "noise.adv_p": "",
+ "pg.train_set": ""
 }
