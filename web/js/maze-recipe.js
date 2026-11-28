@@ -10,7 +10,7 @@ export function mazeNumbers(robot) {
   const track = (robot.wheels.track_effective_mm || robot.wheels.track_mm) / 1000;
   const fi = robot.sensors.reduce((b, s, i) => (Math.abs(s.angle_deg) < Math.abs(robot.sensors[b].angle_deg) ? i : b), 0);
   return {
-    cell_mm, front: fi,
+    cell_mm, front: fi, hasFront: Math.abs(robot.sensors[fi].angle_deg) <= 20,
     stop_m: r3(Math.max(0.03, cell_mm / 2000 - Math.max(0, robot.sensors[fi].x_mm - robot.body.front_mm) / 1000 - robot.body.front_mm / 1000 + w / 2000)),
     cell_ticks: mpt ? Math.round(cell_mm / 1000 / mpt) : 0,
     turn_ticks: mpt ? Math.round(Math.PI / 2 * track / 2 / mpt) : 0,
@@ -22,7 +22,7 @@ export function recipeLines(robot) {
   const n = mazeNumbers(robot);
   return [
     `1. Drive straight with the trained PID (section D / runPid()) at the cruise speed.`,
-    `2. Every step, check the front sensor (index ${n.front}). When it reads less than STOP_FRONT_M = ${n.stop_m} m, stop: the robot is about in the middle of the cell, facing a wall.`,
+    n.hasFront ? `2. Every step, check the front sensor (index ${n.front}). When it reads less than STOP_FRONT_M = ${n.stop_m} m, stop: the robot is about in the middle of the cell, facing a wall.` : '2. This robot has NO front-looking sensor: it cannot see the wall ahead. Add one (angle 0), or stop after a counted number of cells (encoders, step 3).',
     `3. Count encoder ticks while driving: one cell = about CELL_TICKS = ${n.cell_ticks || '(measure CAL TICKS first)'} ticks (cell ${n.cell_mm} mm, change it to your maze).`,
     `4. A side sensor reading more than OPEN_M = ${n.open_m} m means an opening on that side. The PID was trained to drive straight past openings; use them only to choose where to turn.`,
     `5. Turn 90° on the spot with the encoders: one wheel forward, the other back, about TURN_TICKS = ${n.turn_ticks || '(measure first)'} ticks each (from the measured track width). Check it with CAL SPIN and correct it.`,

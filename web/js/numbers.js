@@ -1,11 +1,20 @@
 // numbers.js - "Using the Tuner's numbers in your own code": the unit table and the worked conversions are filled
 // from the student's own robot profile (own-code.js), the A/B encoder drawing is generated here.
 import { page, $, el, t } from './common.js';
-import { loadRobot } from './store.js';
+import { loadRobot, saveRobot } from './store.js';
 import * as O from './own-code.js';
 
 await page();
 const R = loadRobot();
+// trained gains that were not chosen yet: this page shows the chosen ones, say so (students copy the wrong numbers)
+try {
+  const L = JSON.parse(localStorage.getItem('rt.lastTrain') || 'null'), P = R.pid, near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a));
+  if (L && L.cand && !(near(L.cand.kp, P.kp) && near(L.cand.ki, P.ki) && near(L.cand.kd, P.kd))) {
+    const c = L.cand;
+    document.querySelector('.page-head').after(el('div', { class: 'card notice warn row' }, el('span', { text: t('nums.unchosen', { kp: +c.kp.toPrecision(4), ki: +c.ki.toPrecision(4), kd: +c.kd.toPrecision(4) }) }),
+      el('button', { class: 'primary small', text: t('pg.use_trained'), onclick: () => { R.pid = { ...R.pid, kp: c.kp, ki: c.ki, kd: c.kd, speed_frac: c.speed }; saveRobot(R); location.reload(); } })));
+  }
+} catch (e) { /* ignore */ }
 const g = (x, n = 4) => String(+(+x).toPrecision(n));
 // few encoder ticks: a speed per wheel period is mostly 0 or 1 tick
 { const w = R.wheels, P = R.motor.wheel_pid_period_ms, tp = (w.ticks_per_rev > 0 ? (R.motor.max_speed_mps * 0.75) / (Math.PI * w.diameter_mm / 1000) * w.ticks_per_rev * P / 1000 : 0);

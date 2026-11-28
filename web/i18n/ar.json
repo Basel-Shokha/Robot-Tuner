@@ -1328,5 +1328,6 @@
  "tr.crash_bad": "",
  "builder.chk_slow_sensor": "",
  "fw.pin_missing": "",
- "tr.per_track_h": ""
+ "tr.per_track_h": "",
+ "nums.unchosen": ""
 }

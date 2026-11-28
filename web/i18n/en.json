@@ -1326,5 +1326,6 @@
  "tr.crash_bad": "{p} % crashes is too many to trust on the real robot. Try a lower cruise speed (slider above), remove the narrowest tracks, or train again with Normal.",
  "builder.chk_slow_sensor": "Your loop runs every {loop} ms, but a sensor gives a new reading only every {s} ms (ultrasonic): most loops reuse an old reading. The simulator includes that. A loop delay close to {s} ms wastes less.",
  "fw.pin_missing": "No pin chosen: the sketch needs this one.",
- "tr.per_track_h": "Crashes per track (1× noise): a track at 50 % or more is too hard for this robot or speed"
+ "tr.per_track_h": "Crashes per track (1× noise): a track at 50 % or more is too hard for this robot or speed",
+ "nums.unchosen": "This page shows the gains you chose, not the ones you trained last (Kp {kp}, Ki {ki}, Kd {kd})."
 }

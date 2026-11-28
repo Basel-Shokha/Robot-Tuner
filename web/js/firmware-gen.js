@@ -297,6 +297,9 @@ export function suggestPins(robot, hwIn, keep = false) {
     if (!cands.length) { r.set(-1); failed.push(r.role); continue; }
     r.set(cands[0]); used.add(cands[0]);
   }
+  // keeping the chosen pins left a role without a pin (e.g. IN1/IN2 sit on the PWM pins an L298N EN needs):
+  // a fresh assignment of every pin is better than a missing one
+  if (keep && failed.length) { const fresh = suggestPins(robot, hwIn, false); if (fresh.failed.length < failed.length) return fresh; }
   return { hw, failed };
 }
 

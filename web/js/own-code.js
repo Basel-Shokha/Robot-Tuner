@@ -123,7 +123,12 @@ export function studentPrompt(robot, hwIn, opts = {}) {
   const tau = Math.max(0, +m.speed_tau_ms || 0);
   const angles = robot.sensors.map((s) => s.angle_deg);
   const li = angles.indexOf(Math.max(...angles)), ri = angles.indexOf(Math.min(...angles));
-  const robotFileTemplate = robotToFile(robot);
+  // the gains in section D are the ones the student uses: the robot file must say the same (not N/A)
+  const rf = JSON.parse(JSON.stringify(robot)); rf.source = { ...(rf.source || {}) };
+  for (const k of ['pid.kp', 'pid.ki', 'pid.kd', 'pid.speed_frac']) if (!rf.source[k] || /DEFAULT|NOT SET|PLACEHOLDER/.test(rf.source[k])) rf.source[k] = 'TYPED';
+  const robotFileTemplate = robotToFile(rf);
+  // few encoder ticks: a tick-based wheel loop cannot work (about 0 or 1 tick per period)
+  const tpCruise = robot.wheels.ticks_per_rev > 0 ? cruiseSpeed(robot) / (Math.PI * robot.wheels.diameter_mm / 1000) * robot.wheels.ticks_per_rev * P / 1000 : 0;
   const T = [];
   const w = (...x) => T.push(...x);
   w('# Task: connect a student\'s own robot code to Robot Tuner', '',
@@ -165,6 +170,7 @@ export function studentPrompt(robot, hwIn, opts = {}) {
     `- If the student's code decodes differently (x1 / x2 / x4), ticks per revolution changes by the same factor: x2 = 2 ticks per pulse, x4 = 4 ticks per pulse. Every gain in ticks must then be converted (section F).`,
     `- Metres per tick = pi x wheel diameter / ticks per revolution = ${g6(mpt * 1000)} mm, times the wheel scale of each wheel (wheel_scale_left / _right in the robot file, from CAL DRIVE + CAL DIST; 1 = not measured). Use it for every distance and speed, as the reference does (mPerTickL / mPerTickR).`, '');
 
+  if (tpCruise > 0 && tpCruise < 5) w(`IMPORTANT: this robot has only ${g6(robot.wheels.ticks_per_rev)} encoder ticks per wheel turn = about ${g4(tpCruise)} ticks per ${P} ms at the cruise speed. A wheel speed loop per ${P} ms cannot work with that. Do NOT add section C unless the student asks; turn the steering output into PWM directly: pwm = sign(v) x (FF_STATIC + (255 - FF_STATIC) x |v| / V_MAX), 0 below 0.01 m/s (FF_STATIC ${g6(m.ff_static)}, V_MAX ${g6(vmax)} m/s).`, '');
   w('## C. Wheel speed loop (one per wheel)',
     `The Tuner simulates this loop (Robot Tuner firmware wheel_pid.h); its numbers below are only valid for it:`,
     `- Runs every ${P} ms. Speed unit: encoder ticks per ${P} ms ("tp"). Output: PWM counts -255..255, positive = forward.`,

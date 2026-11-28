@@ -79,7 +79,10 @@ test('the prompt asks for a robot file and holds the current one as the template
     const txt = O.studentPrompt(r, r.hardware);
     assert.ok(txt.includes('robot.robot.txt') && txt.includes(FILE_HEADER));
     const block = txt.slice(txt.indexOf('```\n' + FILE_HEADER) + 4, txt.lastIndexOf('```'));
-    assert.equal(block.trimEnd(), robotToFile(r).trimEnd());          // the template = the student's robot file
+    const rf = JSON.parse(JSON.stringify(r)); rf.source = { ...(rf.source || {}) };   // with the gains of section D (never N/A)
+    for (const k of ['pid.kp', 'pid.ki', 'pid.kd', 'pid.speed_frac']) if (!rf.source[k] || /DEFAULT|NOT SET|PLACEHOLDER/.test(rf.source[k])) rf.source[k] = 'TYPED';
+    assert.equal(block.trimEnd(), robotToFile(rf).trimEnd());          // the template = the student's robot file
+    assert.ok(!/^pid_kp\s+N\/A/m.test(block));
     assert.deepEqual(fileToRobot(block).unknown, []);                   // and it loads as it is
   }
 });
