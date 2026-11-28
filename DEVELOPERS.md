@@ -19,7 +19,7 @@ sim/build_wasm.sh     em++ -> web/wasm/rt_sim.{mjs,wasm}
 tests/native/equiv_upstream.cpp   engine vs UNMODIFIED upstream Robot.hpp: bit-identical every tick
 tests/native/golden.cpp           native reference runs through the C API -> tests/golden/
 tests/wasm_equiv.test.mjs         the WASM module must reproduce tests/golden/ bit for bit
-tests/js/*.test.mjs               parsers, maze builder, i18n completeness, robot file round trip, config keys
+tests/js/*.test.mjs               parsers, i18n completeness, robot file round trip, config keys
 firmware/robot_tuner_min/         minimal Arduino sketch answering the measurement commands
 web/js/engine.js      JS wrapper of the WASM API (layout of rt_state() in `S`)
 web/js/store.js       the robot object kept in localStorage (schema robot-tuner/robot@1), sensor library, robot -> engine config,
@@ -29,8 +29,6 @@ web/js/corridor.js    endless corridor generator (wall errors), tracks from cent
 web/js/simview.js     Scene / Runner / drawScene (shared by corridor, playground)
 web/js/train-*.js     training (worker pool, grid + GA), export.js (C function, firmware defines)
 web/js/serial.js, measure-steps.js (pure parsers + sanity checks), measure.js
-web/js/maze/          maze.js (generation + wall-by-wall construction), mazekit.js (odometry, mapper, motion,
-                      CellRobot), algorithms.js (examples + custom template), maze-page.js
 web/i18n/             en.json (source of truth), he.json, ar.json
 web/sw.js             offline cache (bump VERSION when releasing)
 ```
