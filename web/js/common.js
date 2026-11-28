@@ -52,7 +52,7 @@ async function buildPage() {
   const link = (p) => `<a href="${p.href}"${p.id === id ? ' aria-current="page"' : ''}>${t(p.key)}</a>`;
   app.innerHTML = `
     <aside class="rail" id="rail" aria-label="${t('nav.menu')}">
-      <a class="brand" href="index.html">${LOGO}<span>Robot Tuner</span></a>
+      <a class="brand" href="index.html">${LOGO}<span class="brand-txt"><span>Robot Tuner</span><small class="brand-by">${t('brand.by')}</small></span></a>
       <a class="learn-gold${id === 'tutorial' ? ' on' : ''}" href="tutorial.html"${id === 'tutorial' ? ' aria-current="page"' : ''}>🎓 ${t('nav.learn_pid')}</a>
       ${group('steps', 'nav.group_steps', STEPS, `<ol class="track">${STEPS.map((p, i) => `<li class="${p.id === id ? 'current' : seen.has(p.id) ? 'visited' : ''}"><a href="${p.href}"${p.id === id ? ' aria-current="page"' : ''}><span class="stop"><span>${i + 1}</span></span>${t(p.key)}</a></li>`).join('')}</ol>`)}
       ${group('beyond', 'nav.group_beyond', BEYOND, `<nav class="rail-links">${BEYOND.map(link).join('')}</nav>`)}
@@ -71,7 +71,7 @@ async function buildPage() {
   pageEl.append(main);
   const footer = document.createElement('footer');
   footer.className = 'site-footer';
-  footer.innerHTML = `<p>${t('footer.scope')}</p><p class="credits">${t('footer.by')}</p>`;
+  footer.innerHTML = `<p>${t('footer.scope')}</p>`;
   pageEl.append(footer);
 
   // every page: a head row with the Guide button; step pages also get "Step n of 5" above the title and the way on

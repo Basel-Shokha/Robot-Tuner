@@ -436,7 +436,7 @@
  "chk.loop_slow": "Loop period {v} ms is slow: the robot decides only a few times per second. Look for slow code in the loop.",
  "chk.age_old": "Reading age {v} ms is more than 3 loop periods: the data is old when used.",
  "tut.h1": "PID, step by step",
- "tut.note": "A short tour of the controller that keeps your robot in the middle of the corridor. Every idea has a small demo next to it: move the sliders. Based on the PID guide by Basel Shokha and Nicole Shaer (supervisor: Tom Sofer).",
+ "tut.note": "A short tour of the controller that keeps your robot in the middle of the corridor. Every idea has a small demo next to it: move the sliders.",
  "tut.to_pg": "Open the playground",
  "tut.to_train": "Train the gains",
  "tut.demo_plot": "Distance from the centre (mm) over time",
@@ -1335,5 +1335,6 @@
  "own.gains_only": "<b>Only want PID gains?</b> Skip the AI and the upload: fill in your robot below (body, wheels, sensors, and <b>Your loop delay</b> on the Motors &amp; timing tab), then go to <a href=\"train.html\">Train PID</a>. Copy the result from <a href=\"numbers.html\">What these numbers mean</a>.",
  "pg.showing": "showing {name}",
  "pg.crashed_list": "crashed: {names}",
- "ts.confirm_switch": "Switch the track set? Your changes to this set (added, removed or drawn tracks) are lost. Drawn tracks stay in My tracks."
+ "ts.confirm_switch": "Switch the track set? Your changes to this set (added, removed or drawn tracks) are lost. Drawn tracks stay in My tracks.",
+ "brand.by": "by Basel Shokha & Nicole Shaer"
 }

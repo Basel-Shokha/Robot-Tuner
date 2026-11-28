@@ -498,3 +498,5 @@ select.missing { border-color: #c8352e; }
 
 @media (min-width: 1101px) { body[data-page="playground"] .tool > :not(.side) .canvas-wrap { position: sticky; top: 8px; z-index: 2; } }
 .row > label.field { align-self: flex-start; }
+.brand-txt { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-by { font-size: .7rem; font-weight: 500; color: var(--muted); }
