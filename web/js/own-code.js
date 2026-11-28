@@ -197,7 +197,7 @@ export function studentPrompt(robot, hwIn, opts = {}) {
     '- turn = clamp(KP x e + KI x integral + KD x d_filt, +-V_MAX)',
     '- base = V_MIN + SPEED_FRAC x (V_MAX - V_MIN)',
     '- v_left = clamp(base - turn, +-V_MAX), v_right = clamp(base + turn, +-V_MAX)   (m/s, the targets of the wheel loops)',
-    `Numbers: KP ${g6(p.kp)} (m/s) per m, KI ${g6(p.ki)} (m/s) per (m*s), KD ${g6(p.kd)} (m/s) per (m/s), ERROR_CLIP ${g6(p.error_clip_mm / 1000)} m, INTEGRAL_LIMIT ${g6(p.integral_limit)} m*s, D_ALPHA ${g6(p.d_filter_alpha)} (no unit, per 50 ms), SPEED_FRAC ${g6(p.speed_frac)} (0..1), V_MAX ${g6(vmax)} m/s, V_MIN ${g6(vmin)} m/s, SETPOINT ${g6(-((p.offset_mm || 0) / 1000) * (1 / Math.max(0.17, Math.abs(Math.sin(angles[li] * Math.PI / 180))) + 1 / Math.max(0.17, Math.abs(Math.sin(angles[ri] * Math.PI / 180)))))} m (0 = centred).`,
+    `Numbers: KP ${g6(p.kp)} (m/s) per m, KI ${g6(p.ki)} (m/s) per (m*s), KD ${g6(p.kd)} (m/s) per (m/s), ERROR_CLIP ${g6(p.error_clip_mm / 1000)} m, INTEGRAL_LIMIT ${g6(p.integral_limit)} m*s, D_ALPHA ${g6(p.d_filter_alpha)} (no unit, per 50 ms), SPEED_FRAC ${g6(p.speed_frac)} (0..1), V_MAX ${g6(vmax)} m/s, V_MIN ${g6(vmin)} m/s, SETPOINT ${g6(-((p.offset_mm || 0) / 1000) * (1 / Math.max(0.17, ((q) => Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(q.angle_deg * Math.PI / 180) + (q.rays > 1 ? q.fov_deg / 2 * Math.PI / 180 : 0)))))(robot.sensors[li])) + 1 / Math.max(0.17, ((q) => Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(q.angle_deg * Math.PI / 180) + (q.rays > 1 ? q.fov_deg / 2 * Math.PI / 180 : 0)))))(robot.sensors[ri]))))} m (0 = centred).`,
     `Cruise speed = ${cruiseSpeed(robot).toFixed(3)} m/s. These steering gains use seconds and metres, so they do not depend on the loop period.`,
     '');
 
