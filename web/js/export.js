@@ -29,10 +29,11 @@ export function cFunction(robot, g) {
 #define PID_INTEGRAL_LIMIT  ${f(p.integral_limit)}
 #define PID_D_FILTER_ALPHA  ${f(p.d_filter_alpha)}   // per 50 ms
 // Drive this far LEFT of the centre (m, negative = right). Parallel and o m off-centre, a sensor at angle a sees
-// its wall o/sin(a) nearer or farther, so the wanted left - right is -o (1/sin a_left + 1/sin a_right).
+// its wall o/sin(a) nearer or farther, so the wanted left - right is -o (1/sin a_left + 1/sin a_right). A reading is
+// the minimum over the cone, so a = min(90 deg, |sensor angle| + half its cone) (the angle alone with 1 ray).
 #define PID_OFFSET_M        ${f((p.offset_mm || 0) / 1000)}
-#define PID_SIN_LEFT        ${f(Math.abs(Math.sin(Math.max(...robot.sensors.map((q) => q.angle_deg)) * Math.PI / 180)))}   // sin of the left sensor's angle
-#define PID_SIN_RIGHT       ${f(Math.abs(Math.sin(Math.min(...robot.sensors.map((q) => q.angle_deg)) * Math.PI / 180)))}   // sin of the right sensor's angle
+#define PID_SIN_LEFT        ${f(((s) => Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(s.angle_deg * Math.PI / 180) + (s.rays > 1 ? s.fov_deg / 2 * Math.PI / 180 : 0)))))(robot.sensors.reduce((a, q) => (q.angle_deg > a.angle_deg ? q : a))))}   // sin of the left sensor's angle + half cone
+#define PID_SIN_RIGHT       ${f(((s) => Math.abs(Math.sin(Math.min(Math.PI / 2, Math.abs(s.angle_deg * Math.PI / 180) + (s.rays > 1 ? s.fov_deg / 2 * Math.PI / 180 : 0)))))(robot.sensors.reduce((a, q) => (q.angle_deg < a.angle_deg ? q : a))))}   // sin of the right sensor's angle + half cone
 
 typedef struct { float integral, prev_err, d_filtered; int has_prev; } pid_state_t;
 
