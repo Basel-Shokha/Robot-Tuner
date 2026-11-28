@@ -11,9 +11,10 @@ export const MAZE_LEN = 4.0;   // m
 export const GENERAL_SHAPES = ['straight', 's_bend', 'corner_left', 'corner_right', 'zigzag', 'u_turn', 'loop_oval'];
 const round5 = (x) => Math.round(x / 5) * 5;
 
-/** maze runner widths: robot width + 20 mm up to 3x robot width, n steps (closer together at the narrow end) */
+/** maze runner widths: robot width + 40 mm (20 mm each side: less and the robot's corners touch the walls at
+ *  any start angle) up to 3x robot width, n steps (closer together at the narrow end) */
 export function mazeWidths(robot, n = 6) {
-  const w = robotWidthMm(robot), lo = w + 20, hi = Math.max(lo + 10, 3 * w);
+  const w = robotWidthMm(robot), lo = w + 40, hi = Math.max(lo + 10, 3 * w);
   return Array.from({ length: n }, (_, i) => round5(lo * Math.pow(hi / lo, i / Math.max(1, n - 1))));
 }
 /** the general set's width: comfortable room on both sides */
@@ -91,7 +92,7 @@ export function compileTrack(d, robot) {
   return { walls: b.walls, center: b.center, spawn: b.spawn, finish, length: b.length, width: w, room: (w - rw) / 2, closed: b.closed, bounds: b.bounds };
 }
 
-const KEY = 'rt.trainSet';
+const KEY = 'rt.trainSet2';   // 2: narrowest maze corridor robot + 40 mm (old sets started at + 20)
 export function loadSet(robot) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.items)) return s; } catch (e) { /* ignore */ }
   return { base: 'maze', items: defaultSet('maze', robot) };

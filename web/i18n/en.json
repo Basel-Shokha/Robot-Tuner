@@ -1267,7 +1267,7 @@
  "pg.track_maze": "Maze corridor (side openings)",
  "pg.start_along": "Start point along the track (mm)",
  "ts.maze_h": "Maze runner (recommended)",
- "ts.maze_p": "Straight corridors from your robot width + 20 mm to 3× its width. Wall errors and maze side openings. For driving straight in a maze.",
+ "ts.maze_p": "Straight corridors from your robot width + 40 mm to 3× its width. Wall errors and maze side openings. For driving straight in a maze.",
  "ts.general_h": "General purpose",
  "ts.general_p": "Curves, corners, a zigzag, a U-turn and a loop. For robots that follow any corridor.",
  "ts.maze_name": "Maze corridor {w} mm",
@@ -1325,5 +1325,6 @@
  "own.pop_same": "These are the same steps as the numbered steps on the page.",
  "tr.crash_bad": "{p} % crashes is too many to trust on the real robot. Try a lower cruise speed (slider above), remove the narrowest tracks, or train again with Normal.",
  "builder.chk_slow_sensor": "Your loop runs every {loop} ms, but a sensor gives a new reading only every {s} ms (ultrasonic): most loops reuse an old reading. The simulator includes that. A loop delay close to {s} ms wastes less.",
- "fw.pin_missing": "No pin chosen: the sketch needs this one."
+ "fw.pin_missing": "No pin chosen: the sketch needs this one.",
+ "tr.per_track_h": "Crashes per track (1× noise): a track at 50 % or more is too hard for this robot or speed"
 }

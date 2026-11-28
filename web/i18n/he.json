@@ -1327,5 +1327,6 @@
  "own.pop_same": "",
  "tr.crash_bad": "",
  "builder.chk_slow_sensor": "",
- "fw.pin_missing": ""
+ "fw.pin_missing": "",
+ "tr.per_track_h": ""
 }

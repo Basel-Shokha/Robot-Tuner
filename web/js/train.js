@@ -164,8 +164,12 @@ function showBest() {
 }
 function report(rep) {
   $('#report').hidden = false;
-  best.testCrash = rep[1].crash; best.rep = rep; showBest();   // the crash % shown = new starts at the trained noise (row 1x)
-  try { localStorage.setItem('rt.lastTrain', JSON.stringify({ cand: best.cand, score: best.score, crash: best.crash, ce: best.ce, testCrash: best.testCrash, rep, at: Date.now() })); } catch (e) { /* ignore */ }
+  best.testCrash = rep[1].crash; best.rep = rep; showBest();
+  // which tracks crash (row 1x): the one to fix or remove
+  let pt = $('#per-track'); if (!pt) { pt = el('div', { id: 'per-track', class: 'stack' }); $('#rep').after(pt); }
+  const pc = rep[1].perTrack || [], items = best.items || SET.items.filter((d, i) => compiled[i]);
+  pt.innerHTML = ''; if (pc.length) pt.append(el('h4', { text: t('tr.per_track_h') }), el('table', {}, ...pc.map((c, i) => el('tr', { class: c >= 0.5 ? 'bad-row' : '' }, el('td', { text: items[i] ? trackName(items[i], t) : '#' + (i + 1) }), el('td', { class: 'num', text: fmt(100 * c, 0) + ' %' })))));   // the crash % shown = new starts at the trained noise (row 1x)
+  try { localStorage.setItem('rt.lastTrain', JSON.stringify({ items: SET.items.filter((d, i) => compiled[i]), cand: best.cand, score: best.score, crash: best.crash, ce: best.ce, testCrash: best.testCrash, rep, at: Date.now() })); } catch (e) { /* ignore */ }
   $('#rep').innerHTML = `<tr><th>${t('tr.noise')}</th><th class="num">${t('tr.crash_pct')}</th><th class="num">${t('tr.finish_pct')}</th><th class="num">${t('tr.ce')}</th><th class="num">${t('tr.he')}</th></tr>` +
     rep.map((x, i) => `<tr><td>${i}×</td><td class="num">${fmt(100 * x.crash, 1)} %</td><td class="num">${fmt(100 * x.finish, 1)} %</td><td class="num">${fmt(x.ce, 1)} mm</td><td class="num">${fmt(x.he, 1)}°</td></tr>`).join('');
 }

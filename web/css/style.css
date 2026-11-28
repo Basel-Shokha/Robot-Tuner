@@ -494,3 +494,4 @@ input.pwm-val { width: 4.5em; }
 .pin-note { display: block; font-size: .74rem; color: var(--muted); }
 select.missing { border-color: #c8352e; }
 .hand-btn.done { border-color: var(--line); color: var(--muted); }
+.bad-row td { color: #c8352e; font-weight: 600; }
