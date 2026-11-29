@@ -1,6 +1,6 @@
 // trackset.js - training track sets and the one function that turns a track description into walls.
 // A set is a list of small track descriptions (kept in this browser as rt.trainSet):
-//   {kind: 'maze', width_mm, seed}            straight 4 m maze corridor: wall errors + side openings
+//   {kind: 'maze', width_mm, seed}            straight 4 m corridor: walls with errors, no side openings
 //   {kind: 'shape', preset, width_mm, seed}   a built-in shape (curves, corners, loops)
 //   {kind: 'mine', id}                         one of "My tracks" (drawn on the site, shared with the Playground)
 import { EndlessCorridor, mergeEnv, buildTrack, TRACK_PRESETS, isLoopPreset } from './corridor.js';
@@ -11,10 +11,9 @@ export const MAZE_LEN = 4.0;   // m
 export const GENERAL_SHAPES = ['straight', 's_bend', 'corner_left', 'corner_right', 'zigzag', 'u_turn', 'loop_oval'];
 const round5 = (x) => Math.round(x / 5) * 5;
 
-/** maze runner widths: robot width + 40 mm (20 mm each side: less and the robot's corners touch the walls at
- *  any start angle) up to 3x robot width, n steps (closer together at the narrow end) */
+/** straight-corridor widths: robot width + 30 mm up to 2x robot width, n steps (closer together at the narrow end) */
 export function mazeWidths(robot, n = 6) {
-  const w = robotWidthMm(robot), lo = w + 40, hi = Math.max(lo + 10, 3 * w);
+  const w = robotWidthMm(robot), lo = w + 30, hi = Math.max(lo + 10, 2 * w);
   return Array.from({ length: n }, (_, i) => round5(lo * Math.pow(hi / lo, i / Math.max(1, n - 1))));
 }
 /** the general set's width: comfortable room on both sides */
@@ -25,8 +24,7 @@ export function defaultSet(base, robot) {
   return mazeWidths(robot).map((width_mm, i) => ({ kind: 'maze', width_mm, seed: 101 * (i + 1) }));
 }
 
-/** wall errors of a hand-built maze for this width: they never close the corridor in on the robot.
- *  Openings as wide as the corridor, maze cell = corridor width + 120 mm. */
+/** wall errors of a hand-built corridor for this width: they never close the corridor in on the robot. No side openings. */
 export function errorsFor(width_mm, robot) {
   const e = JSON.parse(JSON.stringify(TRAIN_ERRORS));
   const room = Math.max(0, (width_mm - robotWidthMm(robot)) / 2);
@@ -35,7 +33,7 @@ export function errorsFor(width_mm, robot) {
   e.bumps.mm = Math.min(e.bumps.mm, 0.2 * room);
   e.steps.mm = Math.min(e.steps.mm, 0.15 * room);
   for (const k of ['jitter', 'bumps', 'steps']) if (e[k].mm < 0.5) e[k].on = false;
-  e.openings.cell_mm = width_mm + 120;
+  e.openings.on = false;
   return e;
 }
 
@@ -92,7 +90,7 @@ export function compileTrack(d, robot) {
   return { walls: b.walls, center: b.center, spawn: b.spawn, finish, length: b.length, width: w, room: (w - rw) / 2, closed: b.closed, bounds: b.bounds };
 }
 
-const KEY = 'rt.trainSet2';   // 2: narrowest maze corridor robot + 40 mm (old sets started at + 20)
+const KEY = 'rt.trainSet3';   // 3: plain walls from robot + 30 mm to 2x robot (old sets had maze openings)
 export function loadSet(robot) {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.items)) return s; } catch (e) { /* ignore */ }
   return { base: 'maze', items: defaultSet('maze', robot) };
