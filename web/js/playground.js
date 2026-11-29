@@ -191,7 +191,7 @@ function loop(ts) {
     const dt = runners[0].dt, n = Math.floor(acc / dt); acc -= n * dt;
     for (const r of runners) r.step(n);
     scene.update(runners);
-    if (runners.every((r) => !r.alive) || Math.max(...runners.map((r) => (r.last ? r.last[S.t] : 0))) > env.duration_s) { running = false; $('#run').textContent = t('sim.run'); }
+    if (runners.every((r) => !r.alive)) { running = false; $('#run').textContent = t('sim.run'); }
     render(); if (++tick % 15 === 0 || !running) table();
   }
   lastT = ts; requestAnimationFrame(loop);
