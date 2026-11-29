@@ -45,9 +45,9 @@ async function buildPage() {
   const main = document.querySelector('main');
   const app = document.createElement('div');
   app.className = 'app';
-  // the menu: three titles; the arrow opens the list underneath (the group of the current page starts open)
-  const group = (g, key, pages, body) => `<details class="rail-group" data-group="${g}"${pages.some((p) => p.id === id) ? ' open' : ''}>
-        <summary class="rail-title">${t(key)}</summary>${body}</details>`;
+  // the menu: a plain title with its pages always shown underneath
+  const group = (g, key, pages, body) => `<div class="rail-group" data-group="${g}">
+        <div class="rail-title">${t(key)}</div>${body}</div>`;
   const link = (p) => `<a href="${p.href}"${p.id === id ? ' aria-current="page"' : ''}>${t(p.key)}</a>`;
   app.innerHTML = `
     <aside class="rail" id="rail" aria-label="${t('nav.menu')}">
